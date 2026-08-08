@@ -14,6 +14,7 @@ import "./styles/global.css";
 import { THEME_IDS } from "./styles/themes";
 import { GradientBackground } from "./components/gradient-background";
 import { STORAGE_KEY, ThemeSwitcher } from "./components/theme-switcher";
+import { FeedbackMode } from "./components/feedback-mode";
 
 // Pre-paint theme selection (avoids a flash): explicit ?theme= wins, then a
 // saved preference, otherwise a random variant re-rolled each visit. Shares the
@@ -97,6 +98,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
             </span>
           </div>
         </footer>
+        {import.meta.env.DEV && <FeedbackMode />}
         <ScrollRestoration />
         <Scripts />
       </body>

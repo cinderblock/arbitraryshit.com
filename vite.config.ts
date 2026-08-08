@@ -5,6 +5,7 @@ import rehypeSlug from "rehype-slug";
 import remarkFrontmatter from "remark-frontmatter";
 import remarkGfm from "remark-gfm";
 import { defineConfig } from "vite";
+import { feedbackSink } from "./plugins/feedback-sink";
 
 export default defineConfig({
   plugins: [
@@ -24,6 +25,8 @@ export default defineConfig({
       ],
     }),
     reactRouter(),
+    // Dev-only: receives in-page feedback notes. `apply: "serve"` keeps it out of builds.
+    feedbackSink(),
   ],
   server: {
     host: "0.0.0.0",
