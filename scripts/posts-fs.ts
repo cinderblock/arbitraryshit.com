@@ -119,13 +119,54 @@ export interface Heading {
  * up with the rendered HTML. Fenced code is stripped first so `#` comments in
  * code aren't mistaken for headings.
  */
+/** `2026-08-03` -> `3 August 2026`. Mirrors PostUpdate's own formatting. */
+function formatUpdateDate(date: string): string {
+  const months = [
+    "January",
+    "February",
+    "March",
+    "April",
+    "May",
+    "June",
+    "July",
+    "August",
+    "September",
+    "October",
+    "November",
+    "December",
+  ];
+  const [year, month, day] = date.split("-").map(Number);
+  if (!year || !month || !day) return date;
+  return `${day} ${months[month - 1]} ${year}`;
+}
+
 export function extractHeadings(body: string): Heading[] {
   const withoutCode = body.replace(/```[\s\S]*?```/g, "");
   const slugger = new GithubSlugger();
   const headings: Heading[] = [];
-  const re = /^(#{1,6})[ \t]+(.+?)[ \t]*#*[ \t]*$/gm;
+  // Markdown headings, plus <PostUpdate/> — which renders an <h2> of its own, so it belongs in
+  // the contents like any other section. Matched in one pass so the two interleave in document
+  // order rather than one list being appended after the other.
+  const re = /^(#{1,6})[ \t]+(.+?)[ \t]*#*[ \t]*$|<PostUpdate\s+([^>]*?)\/?>/gm;
   let match: RegExpExecArray | null;
   while ((match = re.exec(withoutCode)) !== null) {
+    if (!match[1]) {
+      // <PostUpdate date="YYYY-MM-DD" title="..." />
+      const attrs = match[3] ?? "";
+      const date = /date="([^"]+)"/.exec(attrs)?.[1];
+      if (!date) continue;
+      const title = /title="([^"]+)"/.exec(attrs)?.[1];
+      headings.push({
+        depth: 2,
+        text: title
+          ? `Update — ${title}`
+          : `Update — ${formatUpdateDate(date)}`,
+        // Must match PostUpdate's own id, or the contents link points at nothing.
+        id: `update-${date}`,
+      });
+      continue;
+    }
+
     const text = match[2]
       .replace(/`([^`]*)`/g, "$1") // inline code
       .replace(/\[([^\]]*)\]\([^)]*\)/g, "$1") // links -> text

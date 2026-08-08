@@ -6,14 +6,17 @@ tags:
   - desktop-app
   - music
   - ai
+  - reverse-engineering
 github:
   repo: cinderblock/jarlid
   commit: 178a202c60bd8c809be0c0032aba61bf377c2d61
 ---
 
 import jarlidScreenshot from "./jarlid-screenshot.png";
+import { ApiSplitDiagram, HandshakeDiagram } from "./diagrams";
 
-Yesterday, Pandora killed their desktop app. Today, Claude finished Jarlid.
+Yesterday, Pandora ~~killed~~ briefly seemingly messed their backend configuration
+up and blocked their own desktop app. Today, Claude finished Jarlid.
 It integrates better with desktop media controls and shows live lyrics.
 
 <img
@@ -21,6 +24,204 @@ It integrates better with desktop media controls and shows live lyrics.
   alt="The Jarlid desktop app playing a Pandora station: album art and playback controls on the left, time-synced lyrics scrolling on the right with the current line highlighted"
 />
 
----
+<PostUpdate date="2026-08-03" />
 
-Update: Pandora fixed their problem, but I like this more now.
+Pandora fixed their problem and unblocked their app, but I like this more now.
+
+<PostUpdate date="2026-08-08" title="it's a real client now" />
+
+After one too many headaches with the previous player wrapper version, I decided
+to push Claude on this. We deserved a reimplementation of the client. So Claude
+did the heavy lifting. I'll let Claude explain the technical details below.
+
+<AiGenerated label="Technical write-up drafted by Claude">
+
+The first version was a wrapper. It ran `pandora.com` in a hidden WebView2,
+scraped the DOM for the current track, and clicked Pandora's own buttons to
+control playback. That worked, but it meant shipping an entire browser to play
+a 128 kbit/s stream, and every piece of state was inferred from obfuscated
+React markup that could change without warning.
+
+It is now a reimplementation of Pandora's client protocol. No browser, no DOM
+scraping — it speaks Pandora's APIs directly and decodes the audio itself.
+
+What follows is everything needed to build one yourself. Every claim here was
+verified against production in August 2026, not recalled from documentation —
+the canonical public API docs were last updated in 2021 and are wrong in
+places I'll flag.
+
+### There are two APIs, and you need both
+
+Pandora has a legacy device API and a modern web API, and the split between
+them is not where you'd guess.
+
+<ApiSplitDiagram />
+
+|                | Tuner API                          | Web REST API               |
+| -------------- | ---------------------------------- | -------------------------- |
+| Host           | `tuner.pandora.com/services/json/` | `www.pandora.com/api/v1/…` |
+| Used by        | pianobar, Pithos, pydora           | pandora.com's own player   |
+| Encryption     | Blowfish ECB, hex                  | none (plain JSON)          |
+| Bot protection | **none**                           | PerimeterX, on login only  |
+
+The critical fact: **`POST /api/v1/auth/login` is behind PerimeterX** (now
+HUMAN Security). A plain HTTP client gets:
+
+```json
+{ "errorCode": 1215, "errorString": "s2s_high_score", "appId": "PXXljWHHUe" }
+```
+
+`s2s_high_score` means "your server-to-server bot score was too high." But the
+wall is _only_ on `auth/login`. Every other REST endpoint answers a bare `curl`
+happily. So: **authenticate on the tuner API, then reuse that token as the
+REST `X-AuthToken`.** That works, and it is the whole trick.
+
+A structural aside that explains why the 15-year-old API still works: the
+PerimeterX block response carries a base64 blob that decodes to
+`http://localhost:5811/minos/json?method=auth.login`. The modern REST API is
+an Envoy-fronted translation layer over an internal service still speaking the
+old JSON-RPC shape.
+
+### The Blowfish handshake
+
+Tuner requests are JSON, Blowfish-ECB encrypted, then lowercase-hex encoded.
+Each partner has _two_ keys — one to encrypt what you send, another to decrypt
+what you receive. These aren't secrets; they ship inside every copy of the
+corresponding official app and have been public for over a decade.
+
+```text
+username:    android
+password:    AC7IBG09A3DTSYM4R41UJWL07VLN8JI7
+deviceModel: android-generic
+version:     5
+encrypt key: 6#26FRL$ZWD
+decrypt key: R=U!LH$O2B#
+```
+
+<HandshakeDiagram />
+
+Three steps:
+
+1. **`auth.partnerLogin`** — the one call with a _plaintext_ body. Returns
+   `partnerId`, `partnerAuthToken`, and an encrypted `syncTime`.
+2. **Decrypt `syncTime`.** The plaintext is 4 bytes of garbage, then ASCII
+   decimal epoch seconds, then padding. Track the offset from your own clock;
+   every later request must carry a current `syncTime` or the server rejects it.
+3. **`auth.userLogin`** — encrypted body with `loginType`, username, password,
+   `partnerAuthToken`, `syncTime`. Returns `userAuthToken`.
+
+Padding is PKCS#7-style with an 8-byte block, and note that input already a
+multiple of 8 still gets a full extra block.
+
+One implementation note: pydora extracts `syncTime` with a
+[hardcoded `[4:-2]` slice](https://github.com/mcrute/pydora/blob/9564eec6e584b0b0f445941113bf2d087f18c910/pandora/transport.py#L318),
+assuming a fixed padding length. Skipping the 4 junk bytes and then taking
+ASCII digits is more robust and costs nothing.
+
+### Audio: no DRM, and better than the default
+
+The streams are **not** encrypted. Fetching the first 32 KiB of a track and
+walking the MP4 box tree:
+
+```text
+present: ftyp moov mvhd trak tkhd mdia minf stbl stsd mp4a esds … mdat
+absent:  pssh sinf schm tenc enca encv
+```
+
+No `pssh`, no `sinf`, no `tenc` — no Common Encryption, no Widevine, no EME
+anywhere in the web client either. Just plain progressive MP4 over a signed,
+expiring HTTPS URL, with byte ranges honoured.
+
+The default stream is 64 kbit/s HE-AAC. But `station.getPlaylist` takes an
+`additionalAudioUrl` parameter, and asking for `HTTP_128_MP3` yields **twice
+the bitrate**:
+
+| Requested              | Result (measured)                  |
+| ---------------------- | ---------------------------------- |
+| `HTTP_192_MP3`         | not available to this subscription |
+| `HTTP_128_MP3`         | **127 kbit/s**                     |
+| `HTTP_64_AACPLUS_ADTS` | 64 kbit/s                          |
+| default `audioUrlMap`  | 64 kbit/s                          |
+
+Measured means total bytes × 8 ÷ duration, not read off a label — which
+matters, because of a trap worth knowing about.
+
+`additionalAudioUrl` is a **preference list, not a positional map** — which I
+got wrong at first. Pandora returns the subset it will grant, _in the order you
+asked_, so element `[0]` is always the best stream on offer. Asking twice
+proves the ordering is yours rather than theirs:
+
+| Requested    | Returned    |
+| ------------ | ----------- |
+| `192,128,64` | `128`, `64` |
+| `64,128,192` | `64`, `128` |
+
+So ask for everything you'd accept, best first, and take the first URL. A
+single hardcoded spec pins you to whatever was available the day you wrote it;
+a list upgrades itself if 192 is ever granted.
+
+The trap is narrower, and it is what fooled me: unavailable specs are
+**omitted** rather than returned empty, so index N of the response is not spec
+N of the request. Asking for `192,128,64,32` returns three URLs and every
+reading looks exactly one step low. Never index by position — but do ask for
+several.
+
+### The decoder trap
+
+The default stream is HE-AAC — AAC-LC plus Spectral Band Replication, audio
+object type 5. This matters more than it sounds:
+
+**Symphonia, the obvious pure-Rust choice, does not implement SBR.** It will
+happily decode an HE-AAC stream and give you only the core layer: half the
+sample rate, no high band, no error. It sounds dull rather than broken, which
+is the worst way for a bug to present.
+
+You can read the truth out of the file. The AudioSpecificConfig lives at
+`moov/trak/mdia/minf/stbl/stsd/mp4a/esds`; object type 5 or 29 means you need
+SBR. Windows Media Foundation handles it natively, as does anything
+ffmpeg-based. Or sidestep it entirely by requesting the 128 kbit/s MP3, which
+needs no SBR at all.
+
+### Things the 2021 docs get wrong
+
+- `station/createStation` wants **`pandoraId`** (`AR:105740`). The documented
+  `stationCode` is rejected with `GENERIC`; `musicId` with `INVALID_REQUEST`.
+- `search/fullSearch` **ignores its `types` filter** and returns composers,
+  genres and tracks mixed together regardless. Filter client-side, or you'll
+  seed an artist station with a composer.
+- The tuner API returns a single `albumArtUrl` string, not the REST API's array
+  of sizes. The URL encodes its dimensions (`…_500W_500H.jpg`) and the CDN
+  serves others from the same path — rewrite them to get 1080px art.
+- Audio CDN hostnames vary per request. Don't pin one.
+
+### One stream per account
+
+Pandora enforces a single concurrent stream. A second player gets
+`STREAM_VIOLATION`, and it's worth surfacing that as "Pandora is playing on
+another device" rather than a generic failure.
+
+There's a subtler version of the same rule: **REST playback is refused on a
+tuner token.** `playlist/getFragment` returns `STREAM_VIOLATION` on the first
+playback call of a fresh tuner session, while tuner `station.getPlaylist` on
+that _same_ session works fine, and an anonymous web session works fine too.
+Playback is tied to session type. A device token buys you REST metadata, not
+REST audio — so use REST for the station collection (it carries 1080px art and
+a `dominantColor` the tuner list lacks) and the tuner API for playlists, audio
+and feedback.
+
+No playback reporting is required, incidentally. Four consecutive
+`getFragment` calls without ever reporting a track start still returned fresh
+tracks. The receipt endpoints exist, but nothing gates on them.
+
+### The part where I tell you not to do this
+
+Pandora's Terms of Use prohibit accessing the service through a client they
+didn't write, and say doing so may terminate your account. I found no evidence
+of anyone actually being banned for it — pianobar users have done this for
+fifteen years — but "unenforced" is not "permitted," and this is a paid
+account.
+
+It circumvents no DRM, because there is none on this audio. It redistributes
+nothing. It requires your own subscription. It is still against the rules.
+
+</AiGenerated>

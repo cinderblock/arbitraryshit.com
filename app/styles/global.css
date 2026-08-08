@@ -751,6 +751,50 @@ code {
   border-radius: 4px;
 }
 
+/* A dated update to an already-published post (see components/post-update.tsx).
+   Reads as a divider rather than another section heading, because that is what it
+   is: the post continuing later, not a subsection of it. */
+.post-body h2.post-update {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.5rem;
+  margin-top: 2.75rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--rule, rgba(128, 128, 128, 0.28));
+  font-size: 1.05rem;
+}
+.post-update-label {
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-size: 0.68em;
+  opacity: 0.75;
+}
+.post-body h2.post-update time {
+  font-variant-numeric: tabular-nums;
+  font-weight: 400;
+  opacity: 0.75;
+  font-size: 0.8em;
+}
+.post-update-title {
+  flex-basis: 100%;
+}
+
+/* Inline SVG diagrams. They draw with currentColor, so they only need sizing here. */
+.post-diagram {
+  margin: 1.75rem 0;
+}
+.post-diagram svg {
+  display: block;
+  max-width: 100%;
+}
+.post-diagram figcaption {
+  margin-top: 0.5rem;
+  font-size: 0.82rem;
+  opacity: 0.72;
+  line-height: 1.5;
+}
+
 .post-body pre.shiki {
   padding: 1rem 1.25rem;
   border-radius: 8px;

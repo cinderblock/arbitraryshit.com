@@ -1,6 +1,7 @@
 import { AiGenerated } from "./ai-generated";
+import { PostUpdate } from "./post-update";
 
 // Components available in every post's MDX without an explicit import.
 // Passed to the compiled MDX body as its `components` prop (see
 // app/routes/post.tsx). Add shared post primitives here.
-export const mdxComponents = { AiGenerated };
+export const mdxComponents = { AiGenerated, PostUpdate };
