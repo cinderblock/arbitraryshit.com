@@ -53,6 +53,17 @@ function sectionOf(el: Element): string {
   return "";
 }
 
+/**
+ * An event target as an Element, or null.
+ *
+ * `e.target` is not always an Element — a mouseup can land on `document` — and calling `.closest`
+ * on one of those throws inside the listener, which silently kills the whole interaction. Found
+ * by dispatching a synthetic mouseup on `document` while testing.
+ */
+function asElement(target: EventTarget | null): Element | null {
+  return target instanceof Element ? target : null;
+}
+
 function truncate(text: string): string {
   const clean = text.replace(/\s+/g, " ").trim();
   return clean.length > MAX_QUOTE ? `${clean.slice(0, MAX_QUOTE)}…` : clean;
@@ -113,6 +124,20 @@ body.fb-active {
   outline-offset: 3px;
   border-radius: 2px;
   background: rgba(226, 121, 60, 0.08);
+}
+
+.fb-pill {
+  position: fixed;
+  z-index: 2147483001;
+  padding: 5px 11px;
+  border-radius: 999px;
+  border: 1px solid #e2793c;
+  background: #b4531f;
+  color: #fff;
+  font: inherit;
+  font-size: 0.74rem;
+  cursor: pointer;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.4);
 }
 
 .fb-composer {
@@ -207,6 +232,8 @@ body.fb-active {
 export function FeedbackMode() {
   const [active, setActive] = useState(false);
   const [draft, setDraft] = useState<Draft | null>(null);
+  /** Offered next to a text selection; clicking it opens the composer. */
+  const [pill, setPill] = useState<Draft | null>(null);
   const [comment, setComment] = useState("");
   const [status, setStatus] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
@@ -214,6 +241,7 @@ export function FeedbackMode() {
 
   const close = useCallback(() => {
     setDraft(null);
+    setPill(null);
     setComment("");
   }, []);
 
@@ -230,7 +258,7 @@ export function FeedbackMode() {
     };
 
     const onMove = (e: MouseEvent) => {
-      const el = (e.target as Element | null)?.closest(TARGETS) ?? null;
+      const el = asElement(e.target)?.closest(TARGETS) ?? null;
       mark(el?.closest(".fb-ui") ? null : el);
     };
     document.addEventListener("mousemove", onMove);
@@ -240,21 +268,69 @@ export function FeedbackMode() {
     };
   }, [active, draft]);
 
-  // Capture-phase click so a note can be attached to links and buttons without following them.
+  // Selecting text offers a note on the spot — no toggle required.
+  //
+  // This is the main way in. Requiring "turn the mode on, then click" meant selecting a sentence
+  // did nothing at all, which is the opposite of what the tool is for. An unobtrusive pill next
+  // to the selection stays out of the way when you were only copying something.
   useEffect(() => {
-    if (!active || draft) return;
+    const onUp = (e: MouseEvent) => {
+      if (asElement(e.target)?.closest(".fb-ui")) return;
+
+      // The browser finalises the selection after mouseup, so read it on the next tick.
+      setTimeout(() => {
+        const sel = window.getSelection();
+        const text = sel?.toString() ?? "";
+        if (!sel || sel.isCollapsed || !text.trim()) {
+          setPill(null);
+          return;
+        }
+
+        const range = sel.getRangeAt(0);
+        const rect = range.getBoundingClientRect();
+        // Anchor to whichever element actually contains the selection.
+        const node = range.commonAncestorContainer;
+        const el =
+          (node.nodeType === Node.ELEMENT_NODE
+            ? (node as Element)
+            : node.parentElement
+          )?.closest(TARGETS) ??
+          node.parentElement ??
+          document.body;
+
+        setPill({
+          section: sectionOf(el),
+          quote: truncate(text),
+          element: describe(el),
+          x: Math.max(8, rect.right - 40),
+          y: rect.bottom + window.scrollY - window.scrollY,
+        });
+      }, 0);
+    };
+
+    document.addEventListener("mouseup", onUp);
+    return () => document.removeEventListener("mouseup", onUp);
+  }, []);
+
+  // In feedback mode a click anywhere attaches a note to that block. Suppression stays attached
+  // even while the composer is open, so a stray click on a link can't navigate away and lose a
+  // half-typed note.
+  useEffect(() => {
+    if (!active) return;
 
     const onClick = (e: MouseEvent) => {
-      const target = e.target as Element | null;
+      const target = asElement(e.target);
       if (target?.closest(".fb-ui")) return; // our own chrome
 
       e.preventDefault();
       e.stopPropagation();
+      if (draft) return;
 
-      // A text selection is a more precise reference than the whole block, so prefer it.
+      // A selection is a more precise reference than the whole block, so prefer it.
       const selection = window.getSelection()?.toString() ?? "";
       const el = target?.closest(TARGETS) ?? target ?? document.body;
 
+      setPill(null);
       setDraft({
         section: sectionOf(el),
         quote: truncate(selection || el.textContent || ""),
@@ -336,8 +412,25 @@ export function FeedbackMode() {
 
       {active && !draft && (
         <div className="fb-ui fb-hint">
-          Click a paragraph, or select text first. Esc to exit.
+          Click any paragraph to attach a note. Esc to exit.
         </div>
+      )}
+
+      {pill && !draft && (
+        <button
+          type="button"
+          className="fb-ui fb-pill"
+          style={{
+            left: Math.min(pill.x, window.innerWidth - 130),
+            top: Math.min(pill.y + 6, window.innerHeight - 44),
+          }}
+          onClick={() => {
+            setDraft(pill);
+            setPill(null);
+          }}
+        >
+          Add note
+        </button>
       )}
 
       {draft && (
