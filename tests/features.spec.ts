@@ -88,7 +88,8 @@ test.describe("Table of contents", () => {
   });
 
   test("is absent on a post with no headings", async ({ page }) => {
-    await page.goto("/posts/jarlid");
+    // A published post whose body has no headings (Jarlid gained some).
+    await page.goto("/posts/building-this-site");
     await expect(page.locator("article h1")).toBeVisible({ timeout: 30_000 });
     await expect(page.locator(".post-toc")).toHaveCount(0);
   });
