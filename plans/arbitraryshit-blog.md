@@ -254,7 +254,7 @@ Evidence:
 
 - The **"Cloudflare Workers and Pages" check-suite is entirely absent** from
   every commit after `10d0079`; that commit has `Cloudflare Pages | success |
-2026-07-27T12:37:04Z`. Absence (not failure) means CF is never being told
+  2026-07-27T12:37:04Z`. Absence (not failure) means CF is never being told
   about pushes / never starting a build — not a build error.
 - `GET /repos/cinderblock/arbitraryshit.com/deployments` returns empty.
 - GitHub Actions CI passes on the same commits and runs the identical

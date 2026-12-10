@@ -5,7 +5,7 @@ import rehypeSlug from "rehype-slug";
 import remarkFrontmatter from "remark-frontmatter";
 import remarkGfm from "remark-gfm";
 import { defineConfig } from "vite";
-import { feedbackSink } from "./plugins/feedback-sink";
+import { feedbackSink } from "./plugins/feedback-sink.ts";
 
 export default defineConfig({
   plugins: [
