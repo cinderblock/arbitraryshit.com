@@ -372,7 +372,11 @@ stays quiet.
       webkit, hosting), all through srmctl.
 - [x] Template `18c40d7`: no immutable `/assets/*`; asset revalidation test
       (304, missing asset's 404 not immutable); hosting tests 9/9.
-- [ ] **Waiting on Cameron:** OK to merge into `master` and push (deploys
+- [x] Merge approved (2026-12-10): `origin/master` (daily stats refreshes)
+      merged into the branch cleanly; fmt, typecheck, build pass. Local
+      `master` not moved: the main checkout has uncommitted `bun.lock` and
+      `data/github-stats.json` edits.
+- [ ] **Waiting on Cameron:** OK to push the branch to `origin/master` (deploys
       through Pages; step 0 above). Then the ops steps 1 and 3 and the
       dashboard step 2, each approved separately.
 
