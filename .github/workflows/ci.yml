@@ -1,7 +1,8 @@
 name: CI
 
-# Deployment is handled by Cloudflare Pages (git-connected build on push
-# to master). This workflow just keeps the code honest.
+# Cloudflare deploys each push to master (Pages today, Workers Builds after
+# the cutover; see "Deployment" in the README). This workflow just keeps the
+# code honest, and deploys nothing.
 
 on:
   push:
@@ -19,7 +20,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Setup Bun
         uses: oven-sh/setup-bun@v2
@@ -38,8 +39,18 @@ jobs:
       - name: Install Playwright browsers
         run: bunx playwright install --with-deps chromium
 
+      # "hosting" builds the site and serves it with wrangler dev.
       - name: Run tests
-        run: bun run test --project=chromium
+        run: bun run test --project=chromium --project=hosting
 
+      - name: Upload Playwright report
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: playwright-report
+          path: playwright-report/
+          retention-days: 14
+
+      # Also checks the not-found page, images, and feeds.
       - name: Build
         run: bun run build

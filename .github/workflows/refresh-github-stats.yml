@@ -2,8 +2,9 @@ name: Refresh GitHub Stats
 
 # Keeps data/github-stats.json (stars, issues, PRs, contributors, and
 # "N commits ahead of the post's pinned sha") fresh even when the blog
-# itself isn't changing. A commit here triggers the Cloudflare Pages
-# rebuild that bakes the new numbers into the static pages.
+# itself isn't changing. A commit here triggers the Cloudflare rebuild (Pages,
+# or Workers Builds after the cutover) that bakes the new numbers into the
+# static pages.
 
 on:
   schedule:
@@ -22,7 +23,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Setup Bun
         uses: oven-sh/setup-bun@v2
