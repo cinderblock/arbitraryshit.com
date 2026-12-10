@@ -13,6 +13,8 @@ bespoke stack — no off-the-shelf SSG.
 - **Bun** — package manager and runtime
 - **Playwright** — end-to-end tests
 - **oxfmt** + **lefthook** — formatting and pre-commit hooks
+- **vite-imagetools** (sharp) — images converted to AVIF and WebP at several
+  widths at build time, shown with `<Picture>`
 - **Cloudflare Pages** — git-connected build + hosting (push to `master`
   deploys; GitHub Actions runs CI only)
 
@@ -23,7 +25,7 @@ Create a folder under `app/posts/` — the folder name is the URL slug:
 ```
 app/posts/my-cool-thing/
   index.mdx     — required; the post
-  photo.jpg     — images live next to the words
+  photo.jpg     — images live next to the words (shown with <Picture>)
   widget.tsx    — interactive React components, imported by the MDX
 ```
 
@@ -42,8 +44,18 @@ tags:
 Words. Markdown. Code blocks get highlighted automatically.
 ```
 
-- **Images**: `import photo from "./photo.jpg"` then `<img src={photo} alt="…" />`.
-  Vite hashes and copies the asset.
+- **Images**: photos and screenshots are imported with `?picture` and shown
+  with `<Picture>` (available in every post's MDX, no import):
+
+  ```mdx
+  import photo from "./photo.jpg?picture";
+
+  <Picture src={photo} alt="…" />
+  ```
+
+  See [Images](#images). An SVG is a plain `<img src={diagram} … />` with
+  `width` and `height`.
+
 - **Interactive elements**: export a component from a `.tsx` file in the post
   folder, import it in the MDX, drop it in the prose. It hydrates client-side.
 - **AI-first content**: wrap it in `<AiGenerated>` (available in every post's
@@ -90,6 +102,35 @@ You get these automatically, no frontmatter needed:
   footer).
 - **Social cards** — a 1200×630 Open Graph image is generated per post (and a
   site default) at build time and referenced from each page's `og:image`.
+
+## Images
+
+Raster images (photos, screenshots) are converted at build time by
+[vite-imagetools](https://github.com/JonasKruckenberg/imagetools) and sharp,
+from ssg-base:
+
+- **Formats**: AVIF, WebP, and a fallback (PNG for a PNG source, JPEG
+  otherwise), each at widths of 640, 960, 1280, 1920, and 2560 pixels, never
+  wider than the source. Files are named by content hash in `/assets/`, and
+  metadata (EXIF, GPS) is removed.
+- **Markup**: `<Picture>` (`app/components/picture.tsx`) renders a `<picture>`
+  with a `<source>` per format and an `<img>` with the source's `width` and
+  `height`, so the page doesn't shift as it loads. In posts, `sizes` defaults
+  to the post column (`app/components/post-picture.tsx`), so phones don't
+  fetch a desktop file.
+- **Loading**: lazy and async by default. `priority` loads an image right away
+  at high priority (`fetchpriority="high"`); use it only for a large image
+  near the top of a post.
+- **Per image**: directives before `picture` override the preset, e.g.
+  `./logo.png?w=200;400&picture`. `picture` must come last in the query for
+  TypeScript to type it. The preset is in `vite.config.ts`.
+
+`scripts/check-build.ts` fails the build if a page has an `<img>` without
+`width` and `height`, or a raster image that isn't a `<Picture>` of a
+`?picture` import. That includes Markdown `![…](./photo.png)` images, which
+Vite doesn't process (they'd ship a broken `./photo.png` link). Converted
+images are cached in `node_modules/.cache/imagetools`, so only new or changed
+images slow the build.
 
 ## How posts are wired
 

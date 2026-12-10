@@ -22,6 +22,7 @@ builds-on:
   - building-this-site
 ---
 
+import examplePhoto from "./example-photo.png?picture";
 import example from "./example.svg";
 
 This post is a template (and a living test of the draft, cross-link, image,
@@ -41,17 +42,41 @@ To start a new post:
 
 ## Images and components
 
-Images live in the folder and get imported:
+Images live in the folder and get imported. Photos and screenshots (PNG,
+JPEG, and the like) are imported with `?picture` and shown with `<Picture>`
+(no import needed), which builds AVIF and WebP copies at several widths:
 
 ```mdx
-import photo from "./photo.jpg";
+import photo from "./photo.jpg?picture";
 
-<img src={photo} alt="Describe it" />
+<Picture src={photo} alt="Describe it" />
 ```
 
 Which renders like this:
 
-<img src={example} alt="A placeholder example image colocated with the post" />
+<Picture
+  src={examplePhoto}
+  alt="A placeholder example photo colocated with the post"
+/>
+
+An SVG is a plain `<img>`, with its `width` and `height` so the page doesn't
+shift while it loads:
+
+```mdx
+import diagram from "./diagram.svg";
+
+<img src={diagram} alt="Describe it" width={320} height={120} />
+```
+
+<img
+  src={example}
+  alt="A placeholder example image colocated with the post"
+  width={320}
+  height={120}
+/>
+
+`bun run build` fails on a raster `<img>` or a Markdown `![…](./photo.png)`
+image (use `<Picture>`), and on an `<img>` without `width` and `height`.
 
 Interactive components too — any `.tsx` file in the folder:
 
