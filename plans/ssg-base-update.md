@@ -3,7 +3,8 @@
 ## Goal
 
 Bring arbitraryshit.com up to date with ssg-base (github.com/cinderblock/ssg-base,
-master `c1faa1f`), adopting what fits and keeping the MDX post pipeline and the
+master `c1faa1f`, plus `18c40d7`, still local, which drops the immutable
+`/assets/*` rule), adopting what fits and keeping the MDX post pipeline and the
 blog's own setup intact. Requested by Cameron on 2026-12-10 (via an
 orchestrating T3 thread). Covers three template changes:
 
@@ -131,12 +132,15 @@ orchestrating T3 thread). Covers three template changes:
   `previews: {}`. Preview port **4317**, not the template's 4173: other
   sessions previewing sibling sites hold 4173, and Windows let two `workerd`
   processes listen on it at once, so requests reached the wrong site.
-- **`public/_headers` — adopted, adapted.** The template's security headers
-  and `immutable` `/assets/*`, plus `Access-Control-Allow-Origin: *` on the
+- **`public/_headers` — adopted, adapted.** The template's security headers,
+  plus `Access-Control-Allow-Origin: *` on the
   feeds: Pages sends that on every file, Workers static assets on none, and
   web-based feed readers need it. HSTS stays without `includeSubDomains`
   (`leds.` is GitHub Pages, `test.` proxies elsewhere). No `script-src`
-  (React Router's inline scripts, the Web Analytics beacon).
+  (React Router's inline scripts, the Web Analytics beacon). No
+  `immutable` `/assets/*` rule, following template `18c40d7`: a `_headers`
+  rule also covers a missing asset's 404, which a page can hit right after a
+  deploy, and the browser would keep it for a year.
 - **`public/_redirects` — kept.** Workers static assets reads the same file.
 - **`bun run preview` → `wrangler dev`, `bun run deploy` — adopted.**
 - **`hosting` Playwright project — adopted, extended** with the blog's own
@@ -340,9 +344,9 @@ stays quiet.
   `/posts/pandora-desktop` forms 301 to `/posts/jarlid`; `/index.html` 307 to
   `/`; `/404.html` 307 to `/404` (200); `/_headers` and `/_redirects` 404;
   feeds `application/xml` / `application/json` with
-  `Access-Control-Allow-Origin: *`; `/build-info.json` 200 JSON; hashed assets
-  `public, max-age=31536000, immutable`, everything else
-  `public, max-age=0, must-revalidate`. `wrangler deploy --dry-run` reads the
+  `Access-Control-Allow-Origin: *`; `/build-info.json` 200 JSON; every response,
+  hashed assets included, `public, max-age=0, must-revalidate` with an ETag
+  (304 on revalidation; the missing-asset 404 isn't immutable). `wrangler deploy --dry-run` reads the
   build's 151 files and reports no bindings.
 - Port contention: the first `wrangler dev` probe on 4173 answered 404 for
   real pages. `netstat` showed two `workerd` listeners on 0.0.0.0:4173, ours
@@ -366,6 +370,8 @@ stays quiet.
 - [x] Checks: `fmt:check`, `typecheck`, `build` (check-build passes on 18
       pages; feeds verified), and Playwright **120/120** (chromium, firefox,
       webkit, hosting), all through srmctl.
+- [x] Template `18c40d7`: no immutable `/assets/*`; asset revalidation test
+      (304, missing asset's 404 not immutable); hosting tests 9/9.
 - [ ] **Waiting on Cameron:** OK to merge into `master` and push (deploys
       through Pages; step 0 above). Then the ops steps 1 and 3 and the
       dashboard step 2, each approved separately.

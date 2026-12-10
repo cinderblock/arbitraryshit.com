@@ -41,15 +41,27 @@ test("answers an unknown path with the not-found page and a 404", async ({
   }
 });
 
-test("caches hashed assets for good", async ({ request }) => {
+test("revalidates assets, so a missing one's 404 isn't kept", async ({
+  request,
+}) => {
+  // public/_headers explains why /assets/ isn't cached as immutable.
   const html = await (await request.get("/")).text();
   const asset = html.match(/\/assets\/[^"]+\.js/)?.[0];
   expect(asset).toBeDefined();
-  const response = await request.get(asset!);
-  expect(response.status()).toBe(200);
-  expect(response.headers()["cache-control"]).toBe(
-    "public, max-age=31536000, immutable",
-  );
+  const found = await request.get(asset!);
+  expect(found.status()).toBe(200);
+  expect(found.headers()["cache-control"]).toContain("max-age=0");
+  const etag = found.headers()["etag"];
+  expect(etag).toBeTruthy();
+  const revalidated = await request.get(asset!, {
+    headers: { "If-None-Match": etag! },
+  });
+  expect(revalidated.status()).toBe(304);
+
+  const missing = await request.get("/assets/does-not-exist.js");
+  expect(missing.status()).toBe(404);
+  expect(missing.headers()["cache-control"]).not.toContain("immutable");
+  expect(missing.headers()["cache-control"]).toContain("max-age=0");
 });
 
 test("redirects to URLs without .html or a trailing slash", async ({

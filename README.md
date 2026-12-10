@@ -241,9 +241,12 @@ images; see [Images](#images)).
 ### Headers and redirects
 
 `public/_headers` sets the response headers: security headers on every page,
-a year-long `immutable` cache for `/assets/` (Vite names those files by
-content hash), and `Access-Control-Allow-Origin: *` on the feeds so web-based
-readers can fetch them. Its `Content-Security-Policy` has no `script-src`,
+and `Access-Control-Allow-Origin: *` on the feeds so web-based readers can
+fetch them. Don't add a year-long `immutable` cache for `/assets/`: a
+`_headers` rule also applies to the 404 for a missing file there, which a
+page can hit just after a deploy, and the browser would keep that 404. The
+default (`max-age=0, must-revalidate` with an ETag) costs one 304 per asset
+per visit instead. Its `Content-Security-Policy` has no `script-src`,
 because React Router writes inline scripts into each page.
 `public/_redirects` holds the old post URLs; for a slug rename, redirect the
 bare path, the trailing-slash form, and `/*`.
