@@ -128,6 +128,15 @@ and show a visible RSS link.
 malformed, advertises a URL that wasn't generated, or a tag page is missing
 its feed links.
 
+## Unknown paths get a real 404
+
+The not-found page (the `"*"` route) is prerendered to `build/client/404.html`,
+which the host serves with a 404 status for any path that isn't a page or a
+file. Without it, unknown paths would get the SPA fallback with a 200, which
+search engines treat as a soft 404. `scripts/check-build.ts` runs right after
+`react-router build` and fails the build if `404.html` is missing or isn't the
+not-found page.
+
 ## GitHub stats
 
 `data/github-stats.json` is a committed snapshot of each referenced repo's
