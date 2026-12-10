@@ -1,38 +1,38 @@
 {
   "cinderblock/arbitraryshit.com": {
-    "fetchedAt": "2026-12-08",
+    "fetchedAt": "2026-12-10",
     "stars": 0,
     "openIssues": 0,
     "openPRs": 0,
     "contributors": 2,
     "defaultBranch": "master",
-    "headSha": "22de41c08185122bafe24db7ef37e65f64d7c268",
-    "lastPushed": "2026-12-07T22:51:35Z",
+    "headSha": "00e2000251648b00345b10c2aa3f394a2ba6d010",
+    "lastPushed": "2026-12-08T21:21:27Z",
     "latestVersion": null,
     "aheadBy": {
-      "58d917679392c9bf226407e19e41ca73bc5d0b49": 199
+      "58d917679392c9bf226407e19e41ca73bc5d0b49": 200
     }
   },
   "cinderblock/jarlid": {
-    "fetchedAt": "2026-12-08",
+    "fetchedAt": "2026-12-10",
     "stars": 0,
     "openIssues": 0,
     "openPRs": 0,
     "contributors": 1,
     "defaultBranch": "master",
-    "headSha": "b0ecfe5bdfe5610b0d63b2a9e6e1708ed2b45527",
-    "lastPushed": "2026-12-08T05:32:45Z",
+    "headSha": "9a42f9e04d2e67fab9d93ad80786d998963092d6",
+    "lastPushed": "2026-12-09T22:44:54Z",
     "latestVersion": {
-      "tag": "v1.29.1",
-      "url": "https://github.com/cinderblock/jarlid/releases/tag/v1.29.1",
-      "publishedAt": "2026-12-08T05:31:13Z"
+      "tag": "v1.30.1",
+      "url": "https://github.com/cinderblock/jarlid/releases/tag/v1.30.1",
+      "publishedAt": "2026-12-09T22:43:01Z"
     },
     "aheadBy": {
-      "178a202c60bd8c809be0c0032aba61bf377c2d61": 458
+      "178a202c60bd8c809be0c0032aba61bf377c2d61": 475
     }
   },
   "cinderblock/plugsight": {
-    "fetchedAt": "2026-12-08",
+    "fetchedAt": "2026-12-10",
     "stars": 1,
     "openIssues": 0,
     "openPRs": 0,
