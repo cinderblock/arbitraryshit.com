@@ -1,52 +1,52 @@
 {
   "cinderblock/arbitraryshit.com": {
-    "fetchedAt": "2026-08-04",
+    "fetchedAt": "2026-12-10",
     "stars": 0,
     "openIssues": 0,
     "openPRs": 0,
     "contributors": 2,
     "defaultBranch": "master",
-    "headSha": "704fd78aa5244fc17994ff79050ba90eb5db2f2e",
-    "lastPushed": "2026-08-04T07:32:12Z",
+    "headSha": "00e2000251648b00345b10c2aa3f394a2ba6d010",
+    "lastPushed": "2026-12-08T21:21:27Z",
     "latestVersion": null,
     "aheadBy": {
-      "58d917679392c9bf226407e19e41ca73bc5d0b49": 67
+      "58d917679392c9bf226407e19e41ca73bc5d0b49": 200
     }
   },
   "cinderblock/jarlid": {
-    "fetchedAt": "2026-08-04",
+    "fetchedAt": "2026-12-10",
     "stars": 0,
     "openIssues": 0,
     "openPRs": 0,
     "contributors": 1,
-    "defaultBranch": "main",
-    "headSha": "a26f85ca430b400bb34cea5e3354c1f621437228",
-    "lastPushed": "2026-08-03T05:27:02Z",
+    "defaultBranch": "master",
+    "headSha": "9a42f9e04d2e67fab9d93ad80786d998963092d6",
+    "lastPushed": "2026-12-09T22:44:54Z",
     "latestVersion": {
-      "tag": "v0.6.8",
-      "url": "https://github.com/cinderblock/jarlid/releases/tag/v0.6.8",
-      "publishedAt": "2026-07-30T22:59:58Z"
+      "tag": "v1.30.1",
+      "url": "https://github.com/cinderblock/jarlid/releases/tag/v1.30.1",
+      "publishedAt": "2026-12-09T22:43:01Z"
     },
     "aheadBy": {
-      "178a202c60bd8c809be0c0032aba61bf377c2d61": 36
+      "178a202c60bd8c809be0c0032aba61bf377c2d61": 475
     }
   },
   "cinderblock/plugsight": {
-    "fetchedAt": "2026-08-04",
-    "stars": 0,
+    "fetchedAt": "2026-12-10",
+    "stars": 1,
     "openIssues": 0,
     "openPRs": 0,
     "contributors": 1,
     "defaultBranch": "main",
-    "headSha": "a8acb7f0c55eb76ee3bf25552af37cdeae94026f",
-    "lastPushed": "2026-08-04T05:52:00Z",
+    "headSha": "a4cc00e3b6d04b0ff1bf20b5498843015e4ed939",
+    "lastPushed": "2026-10-01T23:20:07Z",
     "latestVersion": {
-      "tag": "v0.3.0",
-      "url": "https://github.com/cinderblock/plugsight/releases/tag/v0.3.0",
-      "publishedAt": "2026-08-04T05:51:04Z"
+      "tag": "v0.7.3",
+      "url": "https://github.com/cinderblock/plugsight/releases/tag/v0.7.3",
+      "publishedAt": "2026-10-01T23:19:40Z"
     },
     "aheadBy": {
-      "23b7fb9c4fdeceedeb1fe56b51e9e8293a15f9d6": 12
+      "23b7fb9c4fdeceedeb1fe56b51e9e8293a15f9d6": 53
     }
   }
 }
