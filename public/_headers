@@ -1,0 +1,32 @@
+# Response headers, read by Workers static assets and by Cloudflare Pages
+# (same syntax): https://developers.cloudflare.com/workers/static-assets/headers/
+# No script-src or style-src: React Router writes inline scripts into each page,
+# and Cloudflare Web Analytics injects its beacon at the edge.
+# HSTS leaves out includeSubDomains: not every arbitraryshit.com subdomain is
+# HTTPS (leds. is GitHub Pages, test. is proxied elsewhere).
+/*
+  Content-Security-Policy: frame-ancestors 'none'; base-uri 'none'; object-src 'none'
+  Strict-Transport-Security: max-age=63072000
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=()
+  Cross-Origin-Opener-Policy: same-origin
+
+# Vite names these files by content hash, so they never change.
+/assets/*
+  Cache-Control: public, max-age=31536000, immutable
+
+# Feeds can be read by web-based feed readers from any origin, as Pages
+# allowed for every file.
+/feed.xml
+  Access-Control-Allow-Origin: *
+/atom.xml
+  Access-Control-Allow-Origin: *
+/feed.json
+  Access-Control-Allow-Origin: *
+/tags/:tag/feed.xml
+  Access-Control-Allow-Origin: *
+/tags/:tag/atom.xml
+  Access-Control-Allow-Origin: *
+/tags/:tag/feed.json
+  Access-Control-Allow-Origin: *

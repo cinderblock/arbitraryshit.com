@@ -27,11 +27,16 @@ function git(args: string): string {
   }
 }
 
-// Cloudflare Pages injects these during a git-connected build; fall back to
-// local git so `bun run build` on a workstation produces the same shape.
+// Workers Builds (WORKERS_CI_*) and Cloudflare Pages (CF_PAGES_*) inject
+// these during a git-connected build; fall back to local git so
+// `bun run build` on a workstation produces the same shape.
 const commit =
-  process.env.CF_PAGES_COMMIT_SHA || git("rev-parse HEAD") || "unknown";
+  process.env.WORKERS_CI_COMMIT_SHA ||
+  process.env.CF_PAGES_COMMIT_SHA ||
+  git("rev-parse HEAD") ||
+  "unknown";
 const branch =
+  process.env.WORKERS_CI_BRANCH ||
   process.env.CF_PAGES_BRANCH ||
   git("rev-parse --abbrev-ref HEAD") ||
   "unknown";

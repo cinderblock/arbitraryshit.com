@@ -1,0 +1,35 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  // A static site on Workers static assets: no Worker script (no "main"), so
+  // every request is an asset request. Workers Builds deploys it; ops
+  // (cinderblock/ops) provisions the Worker and attaches arbitraryshit.com.
+  //
+  // Cloudflare Pages ignores this file (it has no "pages_build_output_dir"),
+  // so the site keeps deploying from Pages until the cutover in
+  // plans/ssg-base-update.md.
+  "name": "arbitraryshit-com",
+  "compatibility_date": "2026-12-10",
+  "assets": {
+    // The prerendered site (react-router.config.ts), with feeds, sitemap,
+    // social cards, and build-info.json written by the scripts in
+    // `bun run build`.
+    "directory": "./build/client",
+    // Unknown paths get build/client/404.html with a 404 status.
+    "not_found_handling": "404-page",
+    // React Router's URLs have no trailing slash: /posts/x is
+    // posts/x/index.html, and /posts/x/ redirects to /posts/x (the canonical
+    // URL in each page's meta).
+    "html_handling": "drop-trailing-slash",
+  },
+  // The custom domain is managed in the ops repo, not here. Production is
+  // served only there; branches get workers.dev Preview URLs.
+  "workers_dev": false,
+  "preview_urls": true,
+  // Settings for `wrangler preview` (Workers Builds' preview branches). Empty:
+  // previews serve the same assets as production.
+  "previews": {},
+  // `bun run preview`. Wrangler's default port, 8787, is often taken, and
+  // 4173 (ssg-base's) is shared by every site made from the template, so two
+  // of them previewing at once would answer each other's requests.
+  "dev": { "ip": "0.0.0.0", "port": 4317 },
+}

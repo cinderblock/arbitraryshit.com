@@ -15,8 +15,9 @@ bespoke stack — no off-the-shelf SSG.
 - **oxfmt** + **lefthook** — formatting and pre-commit hooks
 - **vite-imagetools** (sharp) — images converted to AVIF and WebP at several
   widths at build time, shown with `<Picture>`
-- **Cloudflare Pages** — git-connected build + hosting (push to `master`
-  deploys; GitHub Actions runs CI only)
+- **Cloudflare** — git-connected build + hosting (push to `master` deploys;
+  GitHub Actions runs CI only): Pages today, moving to Workers static assets
+  (see [Deployment](#deployment))
 
 ## Writing a post
 
@@ -89,7 +90,7 @@ Words. Markdown. Code blocks get highlighted automatically.
 
 `app/posts/post-template/` is a permanent draft you can copy to start a post.
 
-Commit, push to `master`, and Cloudflare Pages builds and deploys it.
+Commit, push to `master`, and Cloudflare builds and deploys it.
 
 You get these automatically, no frontmatter needed:
 
@@ -169,45 +170,107 @@ and show a visible RSS link.
 malformed, advertises a URL that wasn't generated, or a tag page is missing
 its feed links.
 
-## Unknown paths get a real 404
-
-The not-found page (the `"*"` route) is prerendered to `build/client/404.html`,
-which the host serves with a 404 status for any path that isn't a page or a
-file. Without it, unknown paths would get the SPA fallback with a 200, which
-search engines treat as a soft 404. `scripts/check-build.ts` runs right after
-`react-router build` and fails the build if `404.html` is missing or isn't the
-not-found page.
-
 ## GitHub stats
 
 `data/github-stats.json` is a committed snapshot of each referenced repo's
 latest release/tag, stars, issues, PRs, contributors, last-push date, and
 "commits ahead of each post's pinned sha". `.github/workflows/refresh-github-stats.yml`
 refreshes it daily (and on demand via workflow_dispatch), committing only
-when something changed — that commit triggers the Cloudflare Pages rebuild
+when something changed — that commit triggers the Cloudflare rebuild
 that bakes fresh numbers into the static pages. So the cards stay current
 without any push to the blog. Run `bun run refresh:github` locally after
 adding a repo to a post.
 
 ## Scripts
 
-| Script              | Description                  |
-| ------------------- | ---------------------------- |
-| `bun run dev`       | Start dev server             |
-| `bun run build`     | Build site + feeds + OG      |
-| `bun run preview`   | Preview built site           |
-| `bun run test`      | Run Playwright tests         |
-| `bun run test:ui`   | Run tests with Playwright UI |
-| `bun run fmt`       | Format all files with oxfmt  |
-| `bun run fmt:check` | Check formatting             |
-| `bun run typecheck` | Type check                   |
+| Script              | Description                            |
+| ------------------- | -------------------------------------- |
+| `bun run dev`       | Start dev server                       |
+| `bun run build`     | Build site + feeds + OG, and check it  |
+| `bun run preview`   | Serve the build as Cloudflare does     |
+| `bun run deploy`    | Deploy the build to the Worker by hand |
+| `bun run test`      | Run Playwright tests                   |
+| `bun run test:ui`   | Run tests with Playwright UI           |
+| `bun run fmt`       | Format all files with oxfmt            |
+| `bun run fmt:check` | Check formatting                       |
+| `bun run typecheck` | Type check                             |
 
 ## Deployment
 
-Cloudflare Pages builds from this repo on push to `master`
-(`bun run build`, output `build/client`). The Pages project, custom domain,
-and DNS are managed in the ops repo (`cinderblock/ops`,
-`cloudflare/config/isozilla/arbitraryshit.yaml`) — never changed by hand.
+Cloudflare builds from this repo on every push to `master` (`bun run build`,
+output `build/client`). The hosting, custom domain, and DNS are managed in the
+ops repo (`cinderblock/ops`, `cloudflare/config/isozilla/arbitraryshit.yaml`)
+— never changed by hand. The GitHub Actions workflow (`ci.yml`) only checks
+the code (format, types, tests, and build) and deploys nothing.
+
+**Today the site is a Cloudflare Pages project** (`arbitraryshit-com`). The
+repo is ready to move to
+[Workers static assets](https://developers.cloudflare.com/workers/static-assets/),
+the template's hosting: an assets-only Worker (`wrangler.jsonc`, with no
+Worker script) that serves `build/client`, built and deployed by **Workers
+Builds**. The cutover needs ops changes and a Workers Builds connection; the
+steps are in `plans/ssg-base-update.md`. Until then Pages ignores
+`wrangler.jsonc` (it has no `pages_build_output_dir`), and reads the same
+`_headers` and `_redirects` files.
+
+`wrangler.jsonc` sets:
+
+- `not_found_handling: "404-page"`: unknown paths get `404.html` with a 404
+  status (below).
+- `html_handling: "drop-trailing-slash"`: pages are served at React Router's
+  URLs, without `.html` or a trailing slash (`/posts/x`, not `/posts/x/`), the
+  same as each page's canonical link. (Pages redirects the other way.)
+- `workers_dev: false` and `preview_urls: true`: production is served only on
+  arbitraryshit.com, and branch Previews on `workers.dev` (marked `noindex`).
+- `previews: {}`: Previews use the same settings as production.
+  `wrangler preview` needs the block, even empty.
+
+Drafts are still the staging mechanism: a Preview is only for checking a
+branch before it merges.
+
+### Unknown paths get a real 404
+
+The not-found page (the `"*"` route) is prerendered to `build/client/404.html`,
+which both Pages and Workers static assets serve with a 404 status for any path
+that isn't a page or a file. Without it, unknown paths would get the SPA
+fallback with a 200, which search engines treat as a soft 404.
+`scripts/check-build.ts` runs right after `react-router build` and fails the
+build if `404.html` is missing or isn't the not-found page (and on unoptimised
+images; see [Images](#images)).
+
+### Headers and redirects
+
+`public/_headers` sets the response headers: security headers on every page,
+a year-long `immutable` cache for `/assets/` (Vite names those files by
+content hash), and `Access-Control-Allow-Origin: *` on the feeds so web-based
+readers can fetch them. Its `Content-Security-Policy` has no `script-src`,
+because React Router writes inline scripts into each page.
+`public/_redirects` holds the old post URLs; for a slug rename, redirect the
+bare path, the trailing-slash form, and `/*`.
+
+### Build info
+
+`scripts/generate-build-info.ts` writes `/build-info.json` with the commit the
+site was built from (`WORKERS_CI_COMMIT_SHA` on Workers Builds,
+`CF_PAGES_COMMIT_SHA` on Pages, local git otherwise). The ops uptime worker
+compares it with `master` hourly and alerts when deploys stall.
+
+### Preview locally
+
+Serve the build as Cloudflare does, with `wrangler.jsonc`, `_headers`, and
+`_redirects`:
+
+```sh
+bun run build
+bun run preview
+```
+
+It listens on port 4317 (set in `wrangler.jsonc`; not ssg-base's 4173, which
+every site made from the template shares) on every interface. The
+`hosting` Playwright project (`tests/hosting.spec.ts`) runs against it and
+checks the 404 status, the headers, and the redirects. If the port fails with
+"Address already in use" on Windows, Hyper-V may have reserved it (check with
+`netsh int ipv4 show excludedportrange protocol=tcp`).
 
 ## Themes
 
