@@ -11,7 +11,7 @@ export default defineConfig({
   // compile, which can blow the default 5s.
   expect: { timeout: 10_000 },
   use: {
-    baseURL: "http://localhost:5173",
+    baseURL: "http://localhost:5317",
     trace: "on-first-retry",
   },
   projects: [
@@ -30,7 +30,7 @@ export default defineConfig({
   ],
   webServer: {
     command: "bun run dev",
-    url: "http://localhost:5173",
+    url: "http://localhost:5317",
     reuseExistingServer: !process.env.CI,
   },
 });

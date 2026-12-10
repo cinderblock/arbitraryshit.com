@@ -49,6 +49,12 @@ export default defineConfig({
     feedbackSink(),
   ],
   server: {
+    // Not Vite's default 5173: every site made from ssg-base uses that, and
+    // Playwright reuses whatever already listens on its port, so tests could
+    // silently run against another site's dev server. strictPort fails
+    // instead of moving to the next free port.
+    port: 5317,
+    strictPort: true,
     host: "0.0.0.0",
     allowedHosts: ["noook", "noook.tsl"],
   },
