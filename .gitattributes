@@ -1,16 +1,15 @@
 # Line endings, made explicit so they don't depend on each machine's
-# core.autocrlf: text files are stored LF in the repository (they already
-# are) and checked out with the platform's native endings — CRLF on Windows.
+# core.autocrlf: text files are stored LF in the repository and checked out
+# with LF everywhere, Windows included.
+#
+# LF on disk, not the platform's endings, because oxfmt enforces LF and has no
+# "auto" setting: a CRLF checkout (core.autocrlf=true on Windows) fails
+# `bun run fmt:check` on every file before any change. Same as ssg-base.
 #
 # Declaring this also stops Windows working trees from reporting every file
 # as modified-with-an-empty-diff when a tool rewrites files wholesale (e.g.
 # a repo-wide `bun run fmt`), which is what prompted adding this file.
-* text=auto
-
-# Tool-managed files that are always written LF; keep them LF on disk too so
-# the tools don't fight the checkout.
-bun.lock text eol=lf
-*.sh text eol=lf
+* text=auto eol=lf
 
 # Binary assets — never transform.
 *.png binary
@@ -18,6 +17,7 @@ bun.lock text eol=lf
 *.jpeg binary
 *.gif binary
 *.webp binary
+*.avif binary
 *.ico binary
 *.woff binary
 *.woff2 binary
