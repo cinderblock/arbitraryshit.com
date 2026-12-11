@@ -1,38 +1,56 @@
 {
+  "cinderblock/apitorrent": {
+    "fetchedAt": "2026-12-11",
+    "stars": 0,
+    "openIssues": 0,
+    "openPRs": 4,
+    "contributors": 1,
+    "defaultBranch": "master",
+    "headSha": "5113a92285ab93a9a66f47a66eefdbc149ecb233",
+    "lastPushed": "2026-12-10T22:17:29Z",
+    "latestVersion": {
+      "tag": "v0.3.0",
+      "url": "https://github.com/cinderblock/apitorrent/releases/tag/v0.3.0",
+      "publishedAt": "2026-12-10T01:06:26Z"
+    },
+    "aheadBy": {
+      "52cdb3c2fc513a8d2e36876af9529ed82b47dbab": 49
+    }
+  },
   "cinderblock/arbitraryshit.com": {
-    "fetchedAt": "2026-12-10",
+    "fetchedAt": "2026-12-11",
     "stars": 0,
     "openIssues": 0,
     "openPRs": 0,
     "contributors": 2,
     "defaultBranch": "master",
-    "headSha": "00e2000251648b00345b10c2aa3f394a2ba6d010",
-    "lastPushed": "2026-12-08T21:21:27Z",
+    "headSha": "29257b91a4250afb06a0283adc80eb25be2e4413",
+    "lastPushed": "2026-12-10T23:33:11Z",
     "latestVersion": null,
     "aheadBy": {
-      "58d917679392c9bf226407e19e41ca73bc5d0b49": 200
+      "58d917679392c9bf226407e19e41ca73bc5d0b49": 219
     }
   },
   "cinderblock/jarlid": {
-    "fetchedAt": "2026-12-10",
+    "fetchedAt": "2026-12-11",
     "stars": 0,
     "openIssues": 0,
     "openPRs": 0,
     "contributors": 1,
     "defaultBranch": "master",
-    "headSha": "9a42f9e04d2e67fab9d93ad80786d998963092d6",
-    "lastPushed": "2026-12-09T22:44:54Z",
+    "headSha": "29360b72bbcfb76e82ff609b28234bd4d8f2203d",
+    "lastPushed": "2026-12-10T01:17:45Z",
     "latestVersion": {
-      "tag": "v1.30.1",
-      "url": "https://github.com/cinderblock/jarlid/releases/tag/v1.30.1",
-      "publishedAt": "2026-12-09T22:43:01Z"
+      "tag": "v1.31.0",
+      "url": "https://github.com/cinderblock/jarlid/releases/tag/v1.31.0",
+      "publishedAt": "2026-12-10T01:15:46Z"
     },
     "aheadBy": {
-      "178a202c60bd8c809be0c0032aba61bf377c2d61": 475
+      "178a202c60bd8c809be0c0032aba61bf377c2d61": 479
     }
   },
   "cinderblock/plugsight": {
-    "fetchedAt": "2026-12-10",
+    "fetchedAt": "2026-12-11",
     "stars": 1,
     "openIssues": 0,
     "openPRs": 0,
