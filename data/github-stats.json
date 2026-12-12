@@ -1,38 +1,38 @@
 {
   "cinderblock/apitorrent": {
-    "fetchedAt": "2026-12-11",
+    "fetchedAt": "2026-12-12",
     "stars": 0,
     "openIssues": 0,
     "openPRs": 4,
     "contributors": 1,
     "defaultBranch": "master",
-    "headSha": "5113a92285ab93a9a66f47a66eefdbc149ecb233",
-    "lastPushed": "2026-12-10T22:17:29Z",
+    "headSha": "3b569c6a3c0d951680cf610d46c03d01313c0177",
+    "lastPushed": "2026-12-11T20:18:09Z",
     "latestVersion": {
       "tag": "v0.3.0",
       "url": "https://github.com/cinderblock/apitorrent/releases/tag/v0.3.0",
       "publishedAt": "2026-12-10T01:06:26Z"
     },
     "aheadBy": {
-      "52cdb3c2fc513a8d2e36876af9529ed82b47dbab": 49
+      "52cdb3c2fc513a8d2e36876af9529ed82b47dbab": 54
     }
   },
   "cinderblock/arbitraryshit.com": {
-    "fetchedAt": "2026-12-11",
+    "fetchedAt": "2026-12-12",
     "stars": 0,
     "openIssues": 0,
     "openPRs": 0,
     "contributors": 2,
     "defaultBranch": "master",
-    "headSha": "29257b91a4250afb06a0283adc80eb25be2e4413",
-    "lastPushed": "2026-12-10T23:33:11Z",
+    "headSha": "1f87313eb1d99f37feea154285b71a5d93843b85",
+    "lastPushed": "2026-12-11T02:36:57Z",
     "latestVersion": null,
     "aheadBy": {
-      "58d917679392c9bf226407e19e41ca73bc5d0b49": 219
+      "58d917679392c9bf226407e19e41ca73bc5d0b49": 220
     }
   },
   "cinderblock/jarlid": {
-    "fetchedAt": "2026-12-11",
+    "fetchedAt": "2026-12-12",
     "stars": 0,
     "openIssues": 0,
     "openPRs": 0,
@@ -50,7 +50,7 @@
     }
   },
   "cinderblock/plugsight": {
-    "fetchedAt": "2026-12-11",
+    "fetchedAt": "2026-12-12",
     "stars": 1,
     "openIssues": 0,
     "openPRs": 0,
