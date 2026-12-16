@@ -1,7 +1,7 @@
 ---
 title: "AT&T Fiber, Your Own Router"
 date: "2026-12-15"
-description: "How AT&T fiber's 802.1X line authentication works at the frame level, and how to put your own router directly on the fiber with eap_proxy."
+description: "AT&T fiber's 802.1X line authentication at the frame level, and how to put your own router on the fiber with eap_proxy."
 draft: true
 tags:
   - networking
@@ -10,138 +10,67 @@ tags:
 github: cinderblock/eap-proxy
 ---
 
-**Placeholder: Cameron's intro goes here.** (Why bypass the AT&T gateway, and
-who this is for: hand it to a friend, or their AI agent, and work through it
-together.)
+**Placeholder: Cameron's intro goes here.**
 
 <AiGenerated label="AI-written walkthrough">
 
-## The mechanism
+## How it works
 
-1. **802.1X locks the port.** AT&T's side is the _authenticator_. Until the
-   line authenticates, it drops every frame except EAPOL.
-   - **EAPOL:** EtherType `0x888E`, usually sent to `01:80:C2:00:00:03`.
-   - That's an IEEE link-local address, and compliant bridges never forward
-     it. So bridging the gateway's port to the fiber can't work: it takes a
-     relay.
-   - **Packet types that matter:** `0` (EAP), `1` (Start), and `2` (Logoff).
-2. **Inside is EAP-TLS.** AT&T asks for an identity, then a mutual TLS
-   handshake checks the gateway's client certificate, then AT&T sends
-   EAP-Success.
-   - It happens again after a link drop.
-   - We haven't seen AT&T ask again while the line stays up: the relay's log
-     stays empty for weeks.
-3. **The certificate is in the AT&T gateway.** AT&T gives you no way to export
-   it. Extracting one means rooting or dumping a gateway's flash, which is where
-   the gray-market certificates come from.
-4. **After Success, it's ordinary IP.**
-   - DHCPv4 gives you the public address.
-   - DHCPv6 prefix delegation gives you IPv6. Ask for a /60.
-   - Both run inside the circuit's VLAN framing.
+- **802.1X locks the line.** Until it authenticates, AT&T drops everything
+  except EAPOL frames.
+  - EAPOL is EtherType `0x888E`, sent to the link-local address
+    `01:80:C2:00:00:03`.
+  - Bridges never forward that address, so linking the gateway to the fiber
+    takes a relay, not a bridge.
+- **EAP-TLS with a certificate locked inside the AT&T gateway.** Keep the
+  gateway powered, and relay its EAPOL to the fiber.
+- **After EAP-Success, it's plain DHCP:** DHCPv4, plus DHCPv6 prefix
+  delegation. Ask for a /60.
 
-**The bypass:** keep the gateway powered only to answer 802.1X. A relay on your
-router forwards EAPOL between the fiber and the gateway's WAN port, and your
-router handles DHCP and routing. Two other routes exist:
+```
+ONT ──► router port A    (WAN)
+AT&T gateway WAN port ──► router port B    (relay only: no IP, not in any bridge)
+```
 
-- `wpa_supplicant` with an extracted certificate, if you want the gateway gone
-  entirely.
-- On some XGS-PON setups, a replacement ONT module.
+## The relay
 
-## VLANs: the part that bites
+[eap_proxy](https://github.com/cinderblock/eap-proxy) does this with raw
+sockets, EAPOL only:
 
-After Success, AT&T only answers DHCP in the framing the circuit expects:
+1. **Fiber → gateway:** always relay.
+2. **Gateway → fiber:** relay only while the WAN is down.
+3. **Never forward a Logoff** (EAPOL type `2`). A gateway reboot sends one, and
+   it would drop the line.
 
-- **Untagged.**
-- **VLAN 0 (priority-tagged):** an 802.1Q tag with ID 0 and only a priority.
-  This is common on residential GPON. Some router UIs reject VLAN 0, or need a
-  non-zero priority (PCP) to send it.
-- **A numbered VLAN:** some business "Active Ethernet" circuits carry data on
-  one. On ours it was **VLAN 2**, while 802.1X ran untagged. An hour went to
-  trying untagged and VLAN 0, with 802.1X working the whole time.
+## VLAN
 
-EAPOL's framing tells you nothing about the data VLAN, and watching your own
-DHCP requests doesn't either: a wrong VLAN just gets silence.
+The data framing is set per circuit, and authentication tells you nothing
+about it. AT&T answers DHCP only in the framing it expects. Anything else gets
+silence.
 
-- **Look for hints:** the gateway's broadband status page, the circuit's
-  paperwork, or the gateway's own DHCP on port B right after Success.
-- **The gateway's framing is only a hint.** Ours sent VLAN 0 on its ONT port,
-  and the circuit needed VLAN 2.
-- **Then try candidates:** untagged, VLAN 0, then the numbered one. Stop at the
-  first DHCP offer.
+- **Residential GPON:** usually VLAN 0, a priority-tagged 802.1Q frame.
+- **Business Active Ethernet:** possibly a numbered VLAN. Ours was **VLAN 2**,
+  while 802.1X ran untagged.
 
-## The MAC address: probably needed, not proven
+Try untagged, then VLAN 0, then the circuit's VLAN, and stop at the first
+DHCP offer.
 
-Standard advice (and the original `eap_proxy`'s `--set-mac`): **clone the
-gateway's WAN MAC onto your router's WAN port.**
+## MAC
 
-- **Why:** 802.1X may authorize only the MAC that authenticated, not the whole
-  port. Matching the MAC also keeps your existing DHCPv4 lease and IP.
-- **What we know:** we always cloned it and kept our IPv4 address. We never
-  tested without it, because the test costs an outage.
-- **Do it anyway:** it's free and removes a variable. Read the MAC off the
-  gateway's own EAPOL frames, because the sticker can list a different
-  interface:
+**Clone the gateway's WAN MAC onto port A.** It keeps your existing IP, and
+802.1X may authorize only the MAC that authenticated.
+
+- We never tested without the clone, so "required" is unproven.
+- Take the MAC from the gateway's own frames, not its sticker:
 
 ```sh
 tcpdump -i PORT_B -e -n 'ether proto 0x888e or (vlan and ether proto 0x888e)'
 ```
 
-## The setup
+## Debugging, in order
 
-**Prerequisite:** an Ethernet handoff, either a separate ONT box or an Active
-Ethernet optic. Fiber straight into a gateway with a built-in ONT has no
-Ethernet hop for a relay, so it's out of scope here.
-
-```
-ONT ──► router port A    (WAN: DHCP, cloned MAC, the right VLAN)
-AT&T gateway WAN port ──► router port B    (relay only)
-```
-
-**Port B must be isolated:**
-
-- No IP address and no DHCP server.
-- **Not in any bridge:** `/sys/class/net/PORT_B/master` must not exist.
-- Router UIs that bridge every LAN port, UniFi among them, expose your LAN to
-  the gateway. On hardware-switched ports they can also keep EAPOL from
-  reaching the relay. Make port B an unused, unbridged WAN instead.
-
-The relay's rules:
-
-1. Raw sockets on both ports, EAPOL only.
-2. **Fiber → gateway:** always relay.
-3. **Gateway → fiber:** relay only while the WAN is down (no lease, or the
-   upstream gateway doesn't answer a ping). While it's up, the gateway's retries
-   are noise.
-4. **Never relay a Logoff** to the fiber. A gateway reboot sends one, and it
-   would drop the line.
-
-Implementations:
-
-- [cinderblock/eap-proxy](https://github.com/cinderblock/eap-proxy) v2:
-  - Python 3 standard library only, for Linux with systemd (UniFi OS
-    included).
-  - Takes `WAN_PORT ROUTER_PORT`.
-  - Warns about a bridged port B or a MAC mismatch.
-- [jaysoffian/eap_proxy](https://github.com/jaysoffian/eap_proxy): the archived
-  original, for EdgeOS.
-- pfSense and OPNsense: the same relay, done in FreeBSD netgraph.
-
-Run it as a service that restarts on failure, from storage that survives
-firmware updates. The gateway stays powered for good: if it's off when the
-line has to re-authenticate, you stay offline. Turn its Wi-Fi off.
-
-## Verify
-
-1. **EAP-Success** shows up on port A: the `tcpdump` above, with `-i PORT_A`.
-   If nothing shows up, check the link, the light, and whether the circuit
-   uses 802.1X at all.
-2. **A DHCPv4 offer** with a public IP. If it's missing after Success, check
-   the VLAN first, then the MAC.
-3. **An IPv6 prefix** reaches the LAN, and a speed test matches the old setup.
-4. **It survives reboots:** your router, the AT&T gateway, and the ONT. A drop
-   hours later means the relay died (firmware updates remove services) or a
-   Logoff got through.
-
-Rollback is putting the cables back, so photograph them first.
+1. **No EAP-Success on port A:** the link, or the relay.
+2. **Success, but no DHCP offer:** the VLAN, then the MAC.
+3. **Drops hours later:** the relay died, or a Logoff got through.
 
 </AiGenerated>
