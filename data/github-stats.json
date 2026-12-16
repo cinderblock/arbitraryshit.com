@@ -6,15 +6,15 @@
     "openPRs": 5,
     "contributors": 1,
     "defaultBranch": "master",
-    "headSha": "b07cc2eb61af852431adafc8f80028b86178ecba",
-    "lastPushed": "2026-12-16T01:04:00Z",
+    "headSha": "dd17acad7529c8007ff50f8b9b4b6bb3b6d105c6",
+    "lastPushed": "2026-12-16T18:25:16Z",
     "latestVersion": {
       "tag": "v0.3.0",
       "url": "https://github.com/cinderblock/apitorrent/releases/tag/v0.3.0",
       "publishedAt": "2026-12-10T01:06:26Z"
     },
     "aheadBy": {
-      "52cdb3c2fc513a8d2e36876af9529ed82b47dbab": 77
+      "52cdb3c2fc513a8d2e36876af9529ed82b47dbab": 81
     }
   },
   "cinderblock/arbitraryshit.com": {
@@ -24,11 +24,11 @@
     "openPRs": 0,
     "contributors": 2,
     "defaultBranch": "master",
-    "headSha": "f58ac6260b5ce483bbf997154349f53e2b6035f8",
-    "lastPushed": "2026-12-16T04:03:58Z",
+    "headSha": "669a104ab649c1e73c20b6db61df307e85bc9ecc",
+    "lastPushed": "2026-12-16T06:45:34Z",
     "latestVersion": null,
     "aheadBy": {
-      "58d917679392c9bf226407e19e41ca73bc5d0b49": 228
+      "58d917679392c9bf226407e19e41ca73bc5d0b49": 230
     }
   },
   "cinderblock/eap-proxy": {
