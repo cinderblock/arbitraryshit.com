@@ -1,38 +1,54 @@
 {
   "cinderblock/apitorrent": {
-    "fetchedAt": "2026-12-15",
+    "fetchedAt": "2026-12-16",
     "stars": 0,
     "openIssues": 0,
-    "openPRs": 4,
+    "openPRs": 5,
     "contributors": 1,
     "defaultBranch": "master",
-    "headSha": "6434ba67a23170a0cd64c1cdfe3c1ead006e2abe",
-    "lastPushed": "2026-12-15T03:21:34Z",
+    "headSha": "b07cc2eb61af852431adafc8f80028b86178ecba",
+    "lastPushed": "2026-12-16T01:04:00Z",
     "latestVersion": {
       "tag": "v0.3.0",
       "url": "https://github.com/cinderblock/apitorrent/releases/tag/v0.3.0",
       "publishedAt": "2026-12-10T01:06:26Z"
     },
     "aheadBy": {
-      "52cdb3c2fc513a8d2e36876af9529ed82b47dbab": 63
+      "52cdb3c2fc513a8d2e36876af9529ed82b47dbab": 77
     }
   },
   "cinderblock/arbitraryshit.com": {
-    "fetchedAt": "2026-12-15",
+    "fetchedAt": "2026-12-16",
     "stars": 0,
     "openIssues": 0,
     "openPRs": 0,
     "contributors": 2,
     "defaultBranch": "master",
-    "headSha": "d3ed7401e3096324398fae5d8e88054f6b6effda",
-    "lastPushed": "2026-12-14T00:53:48Z",
+    "headSha": "f58ac6260b5ce483bbf997154349f53e2b6035f8",
+    "lastPushed": "2026-12-16T04:03:58Z",
     "latestVersion": null,
     "aheadBy": {
-      "58d917679392c9bf226407e19e41ca73bc5d0b49": 223
+      "58d917679392c9bf226407e19e41ca73bc5d0b49": 228
     }
   },
+  "cinderblock/eap-proxy": {
+    "fetchedAt": "2026-12-16",
+    "stars": 0,
+    "openIssues": 0,
+    "openPRs": 0,
+    "contributors": 5,
+    "defaultBranch": "master",
+    "headSha": "5eb976ba10f0c52b248bb3b7caf6946a6a0fb8b2",
+    "lastPushed": "2026-11-15T09:27:35Z",
+    "latestVersion": {
+      "tag": "v2.0.0",
+      "url": "https://github.com/cinderblock/eap-proxy/releases/tag/v2.0.0",
+      "publishedAt": null
+    },
+    "aheadBy": {}
+  },
   "cinderblock/jarlid": {
-    "fetchedAt": "2026-12-15",
+    "fetchedAt": "2026-12-16",
     "stars": 0,
     "openIssues": 0,
     "openPRs": 0,
@@ -50,7 +66,7 @@
     }
   },
   "cinderblock/plugsight": {
-    "fetchedAt": "2026-12-15",
+    "fetchedAt": "2026-12-16",
     "stars": 1,
     "openIssues": 0,
     "openPRs": 0,
