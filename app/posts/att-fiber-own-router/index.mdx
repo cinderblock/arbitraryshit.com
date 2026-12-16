@@ -1,7 +1,7 @@
 ---
 title: "AT&T Fiber, Your Own Router"
 date: "2026-12-15"
-description: "How AT&T fiber's 802.1X line authentication works, and how to put your own router directly on the fiber with eap_proxy, from first principles."
+description: "How AT&T fiber's 802.1X line authentication works at the frame level, and how to put your own router directly on the fiber with eap_proxy."
 draft: true
 tags:
   - networking
@@ -10,230 +10,138 @@ tags:
 github: cinderblock/eap-proxy
 ---
 
-**Placeholder: Cameron's intro goes here.** (Why bypass the AT&T gateway, what
-this walkthrough is for: hand it to a friend, or to their AI agent, to work
-through together.)
+**Placeholder: Cameron's intro goes here.** (Why bypass the AT&T gateway, and
+who this is for: hand it to a friend, or their AI agent, and work through it
+together.)
 
 <AiGenerated label="AI-written walkthrough">
 
-## Who this is for
+## The mechanism
 
-Someone with AT&T fiber who wants their own router to hold the public IP,
-instead of double NAT or "IP Passthrough" through AT&T's gateway. It is written
-so an AI agent can guide a person through it: each step says what to check and
-what "working" looks like, so nothing depends on trusting an installer.
+1. **802.1X locks the port.** AT&T's side is the *authenticator*. Until the
+   line authenticates, it drops every frame except EAPOL.
+   - **EAPOL:** EtherType `0x888E`, usually sent to `01:80:C2:00:00:03`.
+   - That's an IEEE link-local address, and compliant bridges never forward
+     it. So bridging the gateway's port to the fiber can't work: it takes a
+     relay.
+   - **Packet types that matter:** `0` (EAP), `1` (Start), and `2` (Logoff).
+2. **Inside is EAP-TLS.** AT&T asks for an identity, then a mutual TLS
+   handshake checks the gateway's client certificate, then AT&T sends
+   EAP-Success.
+   - It happens again after a link drop.
+   - We haven't seen AT&T ask again while the line stays up: the relay's log
+     stays empty for weeks.
+3. **The certificate is in the AT&T gateway.** AT&T gives you no way to export
+   it. Extracting one means rooting or dumping a gateway's flash, which is where
+   the gray-market certificates come from.
+4. **After Success, it's ordinary IP.**
+   - DHCPv4 gives you the public address.
+   - DHCPv6 prefix delegation gives you IPv6. Ask for a /60.
+   - Both run inside the circuit's VLAN framing.
 
-## How AT&T fiber authenticates (the whole trick)
+**The bypass:** keep the gateway powered only to answer 802.1X. A relay on your
+router forwards EAPOL between the fiber and the gateway's WAN port, and your
+router handles DHCP and routing. Two other routes exist:
 
-1. **The line is locked until something proves it's an AT&T gateway.** AT&T
-   uses IEEE 802.1X on the fiber port. Until the port authenticates, AT&T's
-   side drops everything except authentication frames.
-2. **Authentication frames are plain Ethernet.** They're called EAPOL
-   (EtherType `0x888E`, sent to the multicast MAC `01:80:C2:00:00:03`). Inside
-   is EAP-TLS: a TLS handshake using a client certificate.
-3. **The certificate lives inside the AT&T gateway** (BGW210, BGW320, and so
-   on). You can't download it, and you shouldn't buy one: certificates sold
-   online are pulled from someone else's hardware.
-4. **After that, it's ordinary DHCP.** Once the port is authenticated, AT&T
-   hands out a public IPv4 address by DHCP and an IPv6 prefix by DHCPv6
-   prefix delegation. Both go to the MAC address that asks for them, and in
-   practice that has to be the gateway's own WAN MAC.
+- `wpa_supplicant` with an extracted certificate, if you want the gateway gone
+  entirely.
+- On some XGS-PON setups, a replacement ONT module.
 
-So a router only needs two things to stand in for the gateway: **the 802.1X
-conversation** (borrowed from the real gateway) and **the gateway's WAN MAC**
-(copied).
+## VLANs: the part that bites
 
-## The options
+After Success, AT&T only answers DHCP in the framing the circuit expects:
 
-- **IP Passthrough** (supported by AT&T, no bypass): the gateway still routes
-  every packet and keeps its own connection table, but your router gets the
-  public IP. Try this first if the only complaint is double NAT.
-- **eap_proxy** (this guide): the gateway stays plugged in and powered, but
-  only to answer 802.1X. A small program on your router copies the EAPOL frames
-  between the fiber and the gateway. Everything else goes straight to your
-  router. Works on any Linux router you can run Python on.
-- **Netgraph or switch tricks** (pfSense and OPNsense, FreeBSD): the same idea
-  done in the kernel. Use this if the router runs BSD.
-- **Extracted certificates with wpa_supplicant:** this needs root on the
-  gateway, or someone else's certificate. Skip it.
-- **Replacing AT&T's ONT** (some XGS-PON setups, by cloning the ONT's
-  identity): a different problem, and out of scope here.
+- **Untagged.**
+- **VLAN 0 (priority-tagged):** an 802.1Q tag with ID 0 and only a priority.
+  This is common on residential GPON. Some router UIs reject VLAN 0, or need a
+  non-zero priority (PCP) to send it.
+- **A numbered VLAN:** some business "Active Ethernet" circuits carry data on
+  one. On ours it was **VLAN 2**, while 802.1X ran untagged. An hour went to
+  trying untagged and VLAN 0, with 802.1X working the whole time.
 
-## Step 0: Can this house do it?
+EAPOL's framing tells you nothing about the data VLAN, and watching your own
+DHCP requests doesn't either: a wrong VLAN just gets silence.
 
-Work these out before touching anything:
+- **Look for hints:** the gateway's broadband status page, the circuit's
+  paperwork, or the gateway's own DHCP on port B right after Success.
+- **The gateway's framing is only a hint.** Ours sent VLAN 0 on its ONT port,
+  and the circuit needed VLAN 2.
+- **Then try candidates:** untagged, VLAN 0, then the numbered one. Stop at the
+  first DHCP offer.
 
-- **Where does the fiber end?** You need the line as Ethernet (or as an SFP
-  your router can take).
-  - A separate ONT box with an Ethernet cable into the gateway's ONT/WAN port
-    is the easy case.
-  - Fiber plugged straight into a gateway with a built-in ONT (some BGW320s)
-    can't be intercepted this way. eap_proxy needs an Ethernet hop to sit in.
-- **The router:**
-  - It needs **two spare physical ports**: one for the ONT, one for the
-    gateway.
-  - It must be able to set a custom WAN MAC.
-  - You need a root shell on it and Python 3, or a way to run a small service.
-  - Linux-based options: OpenWrt, UniFi OS, EdgeOS, or plain Debian.
-- **Write down the current state:**
-  - the gateway model,
-  - the public IP,
-  - a speed test,
-  - a photo of the cabling.
+## The MAC address: probably needed, not proven
 
-  That photo is the rollback plan: putting the cables back undoes everything.
+Standard advice (and the original `eap_proxy`'s `--set-mac`): **clone the
+gateway's WAN MAC onto your router's WAN port.**
 
-## Step 1: Cabling
-
-```
-ONT ──► router port A (the new WAN)
-AT&T gateway ONT/WAN port ──► router port B (eap_proxy only)
-AT&T gateway LAN ports: unplugged
-```
-
-The gateway stays powered forever. If it's off or rebooting when AT&T asks the
-line to re-authenticate (this happens every so often), the internet drops until
-it's back.
-
-## Step 2: Port B must be isolated
-
-Port B carries only the gateway's 802.1X frames.
-
-- **No bridge:** it must not be in any LAN bridge or switch group.
-- **No IP and no DHCP server on it**, so the gateway never sees your network.
-
-Check from a shell (Linux):
+- **Why:** 802.1X may authorize only the MAC that authenticated, not the whole
+  port. Matching the MAC also keeps your existing DHCPv4 lease and IP.
+- **What we know:** we always cloned it and kept our IPv4 address. We never
+  tested without it, because the test costs an outage.
+- **Do it anyway:** it's free and removes a variable. Read the MAC off the
+  gateway's own EAPOL frames, because the sticker can list a different
+  interface:
 
 ```sh
-cat /sys/class/net/PORT_B/master   # must fail: "No such file or directory"
+tcpdump -i PORT_B -e -n 'ether proto 0x888e or (vlan and ether proto 0x888e)'
 ```
 
-**The trap:** some router UIs, UniFi among them, put every "LAN" port into
-every LAN bridge. There, configure port B as something that is never bridged.
-On UniFi that means a dummy WAN: a static address nothing answers, set as a
-failover-only WAN.
+## The setup
 
-## Step 3: Find the gateway's WAN MAC from its own frames
+**Prerequisite:** an Ethernet handoff, either a separate ONT box or an Active
+Ethernet optic. Fiber straight into a gateway with a built-in ONT has no
+Ethernet hop for a relay, so it's out of scope here.
 
-- **Don't rely on the sticker.** The label MAC and the WAN MAC can differ.
-- **Ask the gateway itself:** with it cabled to port B, capture its
-  authentication frames.
-
-```sh
-tcpdump -i PORT_B -e -n ether proto 0x888e
+```
+ONT ──► router port A    (WAN: DHCP, cloned MAC, the right VLAN)
+AT&T gateway WAN port ──► router port B    (relay only)
 ```
 
-The **source MAC** on those frames is the MAC AT&T knows. That's the one to
-copy.
+**Port B must be isolated:**
 
-## Step 4: Set up the WAN on port A
+- No IP address and no DHCP server.
+- **Not in any bridge:** `/sys/class/net/PORT_B/master` must not exist.
+- Router UIs that bridge every LAN port, UniFi among them, expose your LAN to
+  the gateway. On hardware-switched ports they can also keep EAPOL from
+  reaching the relay. Make port B an unused, unbridged WAN instead.
 
-Set up port A as the WAN, using the MAC from step 3:
+The relay's rules:
 
-- **Mode:** DHCP client for IPv4, with DHCPv6 and prefix delegation for IPv6.
-  Ask for a /60 if the router lets you choose.
-- **MAC:** clone the gateway's WAN MAC from step 3.
-- **VLAN:** this depends on the circuit, so find it out rather than guess. With
-  802.1X working (step 6), watch the DHCP traffic and look for the tag that
-  gets an answer:
-
-  ```sh
-  tcpdump -i PORT_A -e -n 'port 67 or port 68 or (vlan and (port 67 or port 68))'
-  ```
-
-  - Residential GPON commonly uses VLAN 0: priority-tagged, so it's effectively
-    untagged with a priority bit.
-  - Some business circuits put data on a real VLAN ID.
-  - The 802.1X frames themselves are untagged.
-
-## Step 5: The relay (eap_proxy)
-
-The rules are small enough to check by reading the code:
-
-1. **Use raw sockets, both ports, EtherType `0x888E` only.** Nothing else is
-   touched.
-2. **Fiber → gateway:** always relay. That's AT&T asking the questions.
-3. **Gateway → fiber:** relay only while the WAN is down (no DHCP lease, or the
-   upstream gateway doesn't answer a ping). Once the line is up, extra
-   handshakes from the gateway do nothing useful.
-4. **Never relay EAPOL-Logoff (type 2) to the fiber.** A gateway reboot sends
-   one, and it would cut the line.
+1. Raw sockets on both ports, EAPOL only.
+2. **Fiber → gateway:** always relay.
+3. **Gateway → fiber:** relay only while the WAN is down (no lease, or the
+   upstream gateway doesn't answer a ping). While it's up, the gateway's retries
+   are noise.
+4. **Never relay a Logoff** to the fiber. A gateway reboot sends one, and it
+   would drop the line.
 
 Implementations:
 
-- [cinderblock/eap-proxy](https://github.com/cinderblock/eap-proxy) v2, for
-  UniFi OS and systemd Linux:
-  - It takes two arguments, `WAN_PORT ROUTER_PORT`.
-  - It finds the WAN (VLAN included) from the routing table.
-  - It warns loudly when port B is bridged or the WAN MAC doesn't match the
-    gateway's.
-  - It writes a status file.
-  - Python 3 standard library only.
-- Upstream [jaysoffian/eap_proxy](https://github.com/jaysoffian/eap_proxy)
-  (archived) for EdgeOS, with explicit flags.
-- Or write your own from the four rules above. It's about one screen of Python.
+- [cinderblock/eap-proxy](https://github.com/cinderblock/eap-proxy) v2:
+  - Python 3 standard library only, for Linux with systemd (UniFi OS
+    included).
+  - Takes `WAN_PORT ROUTER_PORT`.
+  - Warns about a bridged port B or a MAC mismatch.
+- [jaysoffian/eap_proxy](https://github.com/jaysoffian/eap_proxy): the archived
+  original, for EdgeOS.
+- pfSense and OPNsense: the same relay, done in FreeBSD netgraph.
 
-## Step 6: Make it a service
+Run it as a service that restarts on failure, from storage that survives
+firmware updates. The gateway stays powered for good: if it's off when the
+line has to re-authenticate, you stay offline. Turn its Wi-Fi off.
 
-- **Run it under the init system** (systemd, procd) with restart on failure.
-- **Keep the files where firmware updates don't wipe them.** On UniFi that's
-  `/data`.
-- **Check after every firmware update** that the unit still exists and is
-  enabled.
-- **Better: add a heartbeat** that alerts when the proxy goes quiet.
+## Verify
 
-## Step 7: Verify, in order
+1. **EAP-Success** shows up on port A: the `tcpdump` above, with `-i PORT_A`.
+   If nothing shows up, check the link, the light, and whether the circuit
+   uses 802.1X at all.
+2. **A DHCPv4 offer** with a public IP. If it's missing after Success, check
+   the VLAN first, then the MAC.
+3. **An IPv6 prefix** reaches the LAN, and a speed test matches the old setup.
+4. **It survives reboots:** your router, the AT&T gateway, and the ONT. A drop
+   hours later means the relay died (firmware updates remove services) or a
+   Logoff got through.
 
-1. **Authentication:**
-   - EAP frames go both ways, ending in **EAP-Success**.
-   - Check with `tcpdump -i PORT_A -e -n ether proto 0x888e` while
-     power-cycling the ONT.
-2. **DHCP:** port A gets a public IPv4 address (not `192.168.x`).
-3. **IPv6:** a delegated prefix arrives, and LAN clients get global addresses.
-4. **Traffic:** a ping out works, and the speed test matches step 0.
-5. **Re-authentication survives:**
-   - Reboot the AT&T gateway. The internet should stay up.
-   - Then power-cycle the ONT. It should come back by itself within a minute
-     or two.
-
-## When it doesn't work
-
-Each symptom below gives its most likely cause first:
-
-- **No EAP frames at all on port A:**
-  - the ONT isn't lit,
-  - the wrong port,
-  - or a fiber that ends inside the gateway (see step 0).
-- **EAP frames on port A but none answered:**
-  - the proxy isn't running,
-  - or port B is bridged (check `master`),
-  - or the gateway picked a different WAN port at boot. Some BGW320s with an
-    SFP slot need the SFP out and one power-cycle.
-- **EAP-Success, but no DHCP offer:**
-  - the MAC clone is wrong or missing (compare with step 3),
-  - or the VLAN is wrong.
-- **Works for hours, then drops:**
-  - the proxy died or was removed by an update, so re-authentication went
-    unanswered,
-  - or a logoff got relayed.
-- **The gateway's status page says "broadband down":** expected and harmless.
-  It's only answering 802.1X now.
-
-## Things not to do
-
-- Don't buy or extract certificates.
-- Don't unplug the AT&T gateway "since it's not doing anything".
-- Don't connect the gateway's LAN ports to your network.
-- Don't disable IPv6 to make something work. Find the actual fault.
-- Don't guess ports, VLANs or MACs. Each is answered by a `tcpdump` above.
-
-## Questions for an agent to ask first
-
-- Which AT&T gateway model? A photo of the label and its back panel.
-- Is there a separate ONT box, or does fiber go straight into the gateway?
-- Which router, which OS, and how do you get a root shell?
-- Which router ports are free?
-- Can the internet be down for an hour? Is there a phone hotspot as a backup?
-- Remote access: will anyone need to fix this from outside the house?
+Rollback is putting the cables back, so photograph them first.
 
 </AiGenerated>
