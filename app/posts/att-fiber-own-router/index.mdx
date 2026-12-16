@@ -10,27 +10,27 @@ tags:
 github: cinderblock/eap-proxy
 ---
 
+import { WiringDiagram } from "./diagrams";
+
 **Placeholder: Cameron's intro goes here.**
 
 <AiGenerated label="AI-written walkthrough">
 
 ## How it works
 
-- **802.1X locks the line.** Until it authenticates, AT&T drops everything
-  except EAPOL frames.
-  - EAPOL is EtherType `0x888E`, sent to the link-local address
-    `01:80:C2:00:00:03`.
-  - Bridges never forward that address, so linking the gateway to the fiber
-    takes a relay, not a bridge.
-- **EAP-TLS with a certificate locked inside the AT&T gateway.** Keep the
-  gateway powered, and relay its EAPOL to the fiber.
-- **After EAP-Success, it's plain DHCP:** DHCPv4, plus DHCPv6 prefix
-  delegation. Ask for a /60.
+- **802.1X gates the physical port.** Until it authenticates, AT&T drops every
+  frame except EAPOL (EtherType `0x888E`). The port opens or closes as a whole,
+  beneath any VLAN. EAPOL is normally untagged, though the gateway may add a
+  VLAN 0 tag.
+- **EAP-TLS, with the certificate inside the AT&T gateway.** AT&T asks again
+  each time the link comes up, so the gateway stays connected through the
+  relay.
+- **Once the port is open, data runs in the circuit's VLAN framing** from the
+  cloned MAC: DHCPv4, and DHCPv6 prefix delegation (ask for a /60).
 
-```
-ONT ──► router port A    (WAN)
-AT&T gateway WAN port ──► router port B    (relay only: no IP, not in any bridge)
-```
+<WiringDiagram />
+
+Port B has no IP address and is not in any bridge.
 
 ## The relay
 
