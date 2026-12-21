@@ -1,45 +1,45 @@
 {
   "cinderblock/apitorrent": {
-    "fetchedAt": "2026-12-20",
+    "fetchedAt": "2026-12-21",
     "stars": 0,
     "openIssues": 1,
     "openPRs": 5,
     "contributors": 1,
     "defaultBranch": "master",
-    "headSha": "915688c2d28b3b0378ce30e704cedb6605f0bdcc",
-    "lastPushed": "2026-12-20T02:55:48Z",
+    "headSha": "1a9c55e93410f32e2fb91a7c996a5c4ec3d40db2",
+    "lastPushed": "2026-12-21T18:51:10Z",
     "latestVersion": {
-      "tag": "v0.3.0",
-      "url": "https://github.com/cinderblock/apitorrent/releases/tag/v0.3.0",
-      "publishedAt": "2026-12-10T01:06:26Z"
+      "tag": "v0.3.1",
+      "url": "https://github.com/cinderblock/apitorrent/releases/tag/v0.3.1",
+      "publishedAt": "2026-12-21T02:17:08Z"
     },
     "aheadBy": {
-      "52cdb3c2fc513a8d2e36876af9529ed82b47dbab": 248
+      "52cdb3c2fc513a8d2e36876af9529ed82b47dbab": 359
     }
   },
   "cinderblock/arbitraryshit.com": {
-    "fetchedAt": "2026-12-20",
+    "fetchedAt": "2026-12-21",
     "stars": 0,
     "openIssues": 0,
     "openPRs": 0,
     "contributors": 2,
     "defaultBranch": "master",
-    "headSha": "419d109d313d20536980ada73aff7effdce5a723",
-    "lastPushed": "2026-12-19T14:58:54Z",
+    "headSha": "ac6bd468cc5d3369b1afae88dab56b416545ba03",
+    "lastPushed": "2026-12-20T15:15:04Z",
     "latestVersion": null,
     "aheadBy": {
-      "58d917679392c9bf226407e19e41ca73bc5d0b49": 237
+      "58d917679392c9bf226407e19e41ca73bc5d0b49": 238
     }
   },
   "cinderblock/eap-proxy": {
-    "fetchedAt": "2026-12-20",
+    "fetchedAt": "2026-12-21",
     "stars": 0,
     "openIssues": 0,
     "openPRs": 0,
     "contributors": 5,
     "defaultBranch": "master",
-    "headSha": "36053157e945dcaca1436611b721d27df8431899",
-    "lastPushed": "2026-12-19T22:06:41Z",
+    "headSha": "84ce1c4a9978672e8a56dfdafebe604aba2c0d4c",
+    "lastPushed": "2026-12-21T00:44:42Z",
     "latestVersion": {
       "tag": "v2.0.0",
       "url": "https://github.com/cinderblock/eap-proxy/releases/tag/v2.0.0",
@@ -48,7 +48,7 @@
     "aheadBy": {}
   },
   "cinderblock/jarlid": {
-    "fetchedAt": "2026-12-20",
+    "fetchedAt": "2026-12-21",
     "stars": 0,
     "openIssues": 0,
     "openPRs": 0,
@@ -66,7 +66,7 @@
     }
   },
   "cinderblock/plugsight": {
-    "fetchedAt": "2026-12-20",
+    "fetchedAt": "2026-12-21",
     "stars": 1,
     "openIssues": 0,
     "openPRs": 0,
