@@ -1,38 +1,38 @@
 {
   "cinderblock/apitorrent": {
-    "fetchedAt": "2026-12-22",
+    "fetchedAt": "2026-12-23",
     "stars": 0,
     "openIssues": 1,
-    "openPRs": 5,
-    "contributors": 2,
+    "openPRs": 0,
+    "contributors": 3,
     "defaultBranch": "master",
-    "headSha": "8edc09b30c9a002e0f4df9fa793db85f0748bb86",
-    "lastPushed": "2026-12-22T11:22:25Z",
+    "headSha": "b6cd57cc140179816b61d73fe1e8ce3a51dcac60",
+    "lastPushed": "2026-12-23T16:31:41Z",
     "latestVersion": {
       "tag": "v0.4.0",
       "url": "https://github.com/cinderblock/apitorrent/releases/tag/v0.4.0",
       "publishedAt": "2026-12-22T07:49:27Z"
     },
     "aheadBy": {
-      "52cdb3c2fc513a8d2e36876af9529ed82b47dbab": 397
+      "52cdb3c2fc513a8d2e36876af9529ed82b47dbab": 439
     }
   },
   "cinderblock/arbitraryshit.com": {
-    "fetchedAt": "2026-12-22",
+    "fetchedAt": "2026-12-23",
     "stars": 0,
     "openIssues": 0,
     "openPRs": 0,
     "contributors": 2,
     "defaultBranch": "master",
-    "headSha": "e7405fd489cff136249a14c2c02fcf3781c1af71",
-    "lastPushed": "2026-12-21T18:56:45Z",
+    "headSha": "135a64853b128b5e22822c2e8f9168c7b9ca58b5",
+    "lastPushed": "2026-12-22T16:45:11Z",
     "latestVersion": null,
     "aheadBy": {
-      "58d917679392c9bf226407e19e41ca73bc5d0b49": 239
+      "58d917679392c9bf226407e19e41ca73bc5d0b49": 240
     }
   },
   "cinderblock/eap-proxy": {
-    "fetchedAt": "2026-12-22",
+    "fetchedAt": "2026-12-23",
     "stars": 0,
     "openIssues": 0,
     "openPRs": 0,
@@ -48,39 +48,39 @@
     "aheadBy": {}
   },
   "cinderblock/jarlid": {
-    "fetchedAt": "2026-12-22",
+    "fetchedAt": "2026-12-23",
     "stars": 0,
     "openIssues": 0,
     "openPRs": 0,
     "contributors": 1,
     "defaultBranch": "master",
-    "headSha": "252e6aa83f5d8c4e3eba74ca864c22f575a1014d",
-    "lastPushed": "2026-12-22T06:48:44Z",
+    "headSha": "bee598bee5ac67fc3335828d820f2add25457c8a",
+    "lastPushed": "2026-12-23T06:53:28Z",
     "latestVersion": {
       "tag": "v1.33.2",
       "url": "https://github.com/cinderblock/jarlid/releases/tag/v1.33.2",
       "publishedAt": "2026-12-22T06:58:25Z"
     },
     "aheadBy": {
-      "178a202c60bd8c809be0c0032aba61bf377c2d61": 500
+      "178a202c60bd8c809be0c0032aba61bf377c2d61": 503
     }
   },
   "cinderblock/plugsight": {
-    "fetchedAt": "2026-12-22",
+    "fetchedAt": "2026-12-23",
     "stars": 1,
     "openIssues": 0,
     "openPRs": 0,
     "contributors": 1,
     "defaultBranch": "main",
-    "headSha": "a4cc00e3b6d04b0ff1bf20b5498843015e4ed939",
-    "lastPushed": "2026-10-01T23:20:07Z",
+    "headSha": "ac5caba49dc44fc29e0f097cde621dad6ff0a251",
+    "lastPushed": "2026-12-22T18:23:08Z",
     "latestVersion": {
       "tag": "v0.7.3",
       "url": "https://github.com/cinderblock/plugsight/releases/tag/v0.7.3",
       "publishedAt": "2026-10-01T23:19:40Z"
     },
     "aheadBy": {
-      "23b7fb9c4fdeceedeb1fe56b51e9e8293a15f9d6": 53
+      "23b7fb9c4fdeceedeb1fe56b51e9e8293a15f9d6": 54
     }
   }
 }
