@@ -1,13 +1,13 @@
 {
   "cinderblock/apitorrent": {
-    "fetchedAt": "2026-12-24",
+    "fetchedAt": "2026-12-25",
     "stars": 0,
     "openIssues": 1,
     "openPRs": 0,
     "contributors": 3,
     "defaultBranch": "master",
-    "headSha": "bf841701493c3f8aaf5e6d3edb0791a159af774b",
-    "lastPushed": "2026-12-24T13:38:20Z",
+    "headSha": "6c8d4d64d6cde05b02f995ff45c36ef55a49301b",
+    "lastPushed": "2026-12-25T14:05:50Z",
     "latestVersion": {
       "tag": "v0.6.0",
       "url": "https://github.com/cinderblock/apitorrent/releases/tag/v0.6.0",
@@ -18,21 +18,21 @@
     }
   },
   "cinderblock/arbitraryshit.com": {
-    "fetchedAt": "2026-12-24",
+    "fetchedAt": "2026-12-25",
     "stars": 0,
     "openIssues": 0,
     "openPRs": 0,
     "contributors": 2,
     "defaultBranch": "master",
-    "headSha": "a3ab985c1070ba0bd4c07d3fe5fea1d0551c6152",
-    "lastPushed": "2026-12-23T16:38:07Z",
+    "headSha": "9a29a3654c76601f18ec1834f3921c824b8bdd00",
+    "lastPushed": "2026-12-24T16:29:51Z",
     "latestVersion": null,
     "aheadBy": {
-      "58d917679392c9bf226407e19e41ca73bc5d0b49": 241
+      "58d917679392c9bf226407e19e41ca73bc5d0b49": 242
     }
   },
   "cinderblock/eap-proxy": {
-    "fetchedAt": "2026-12-24",
+    "fetchedAt": "2026-12-25",
     "stars": 0,
     "openIssues": 0,
     "openPRs": 0,
@@ -48,25 +48,25 @@
     "aheadBy": {}
   },
   "cinderblock/jarlid": {
-    "fetchedAt": "2026-12-24",
+    "fetchedAt": "2026-12-25",
     "stars": 0,
     "openIssues": 0,
     "openPRs": 0,
     "contributors": 1,
     "defaultBranch": "master",
-    "headSha": "768dec28328310923243b0e5d5685289331c73e2",
-    "lastPushed": "2026-12-24T02:11:47Z",
+    "headSha": "a13a601834954e9ddf487514401ebeb268e5a53b",
+    "lastPushed": "2026-12-24T22:53:48Z",
     "latestVersion": {
-      "tag": "v1.33.3",
-      "url": "https://github.com/cinderblock/jarlid/releases/tag/v1.33.3",
-      "publishedAt": "2026-12-24T02:10:12Z"
+      "tag": "v1.33.4",
+      "url": "https://github.com/cinderblock/jarlid/releases/tag/v1.33.4",
+      "publishedAt": "2026-12-24T22:59:46Z"
     },
     "aheadBy": {
-      "178a202c60bd8c809be0c0032aba61bf377c2d61": 507
+      "178a202c60bd8c809be0c0032aba61bf377c2d61": 516
     }
   },
   "cinderblock/plugsight": {
-    "fetchedAt": "2026-12-24",
+    "fetchedAt": "2026-12-25",
     "stars": 1,
     "openIssues": 0,
     "openPRs": 0,
