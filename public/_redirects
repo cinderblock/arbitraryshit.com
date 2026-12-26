@@ -1,4 +1,4 @@
-# Cloudflare Pages redirects. Old post perma-URLs -> current slugs.
+# Redirects, read by Workers static assets. Old post perma-URLs -> current slugs.
 # Cover the bare path, the trailing-slash form, and any sub-paths: without
 # the trailing-slash rule the /posts/pandora-desktop/ URL falls through to the
 # SPA fallback and the client tries to load a route chunk that no longer exists.

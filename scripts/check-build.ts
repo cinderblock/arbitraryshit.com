@@ -3,9 +3,8 @@
 // `react-router build` (in `bun run build`) and fails it if:
 //
 // - build/client/404.html is missing or isn't the not-found page. The host
-//   serves it with a 404 status for unknown paths (Cloudflare Pages by
-//   default, Workers static assets through "not_found_handling" in
-//   wrangler.jsonc); without it, every unknown path is a soft 404.
+//   serves it with a 404 status for unknown paths ("not_found_handling"
+//   in wrangler.jsonc); without it, every unknown path is a soft 404.
 // - A page has an <img> without width and height (the page shifts as it
 //   loads), or a raster image that didn't go through the build's optimiser:
 //   every raster image must be a <Picture> of an image imported with

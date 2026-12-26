@@ -2,9 +2,8 @@ name: Refresh GitHub Stats
 
 # Keeps data/github-stats.json (stars, issues, PRs, contributors, and
 # "N commits ahead of the post's pinned sha") fresh even when the blog
-# itself isn't changing. A commit here triggers the Cloudflare rebuild (Pages,
-# or Workers Builds after the cutover) that bakes the new numbers into the
-# static pages.
+# itself isn't changing. A commit here triggers the Cloudflare rebuild
+# (Workers Builds) that bakes the new numbers into the static pages.
 
 on:
   schedule:

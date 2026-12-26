@@ -36,8 +36,8 @@ accessible name.
 
 ## Publishing model
 
-- Push to `master` = publish (Cloudflare Pages builds `bun run build` from
-  this repo). There is no staging environment; drafts (`draft: true`) are
+- Push to `master` = publish (Cloudflare Workers Builds builds and
+  deploys this repo). There is no staging environment; drafts (`draft: true`) are
   the staging mechanism — listed in dev, and deployed as unlisted noindexed
   preview URLs in production (off the home page and feed; the public repo
   shows their contents anyway).

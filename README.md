@@ -16,8 +16,8 @@ bespoke stack — no off-the-shelf SSG.
 - **vite-imagetools** (sharp) — images converted to AVIF and WebP at several
   widths at build time, shown with `<Picture>`
 - **Cloudflare** — git-connected build + hosting (push to `master` deploys;
-  GitHub Actions runs CI only): Pages today, moving to Workers static assets
-  (see [Deployment](#deployment))
+  GitHub Actions runs CI only), on Workers static assets (see
+  [Deployment](#deployment))
 
 ## Writing a post
 
@@ -203,15 +203,10 @@ ops repo (`cinderblock/ops`, `cloudflare/config/isozilla/arbitraryshit.yaml`)
 — never changed by hand. The GitHub Actions workflow (`ci.yml`) only checks
 the code (format, types, tests, and build) and deploys nothing.
 
-**Today the site is a Cloudflare Pages project** (`arbitraryshit-com`). The
-repo is ready to move to
-[Workers static assets](https://developers.cloudflare.com/workers/static-assets/),
-the template's hosting: an assets-only Worker (`wrangler.jsonc`, with no
-Worker script) that serves `build/client`, built and deployed by **Workers
-Builds**. The cutover needs ops changes and a Workers Builds connection; the
-steps are in `plans/ssg-base-update.md`. Until then Pages ignores
-`wrangler.jsonc` (it has no `pages_build_output_dir`), and reads the same
-`_headers` and `_redirects` files.
+The site is an assets-only Worker, `arbitraryshit-com`
+([Workers static assets](https://developers.cloudflare.com/workers/static-assets/),
+set up in `wrangler.jsonc`, with no Worker script) that serves `build/client`.
+**Workers Builds** builds and deploys it.
 
 `wrangler.jsonc` sets:
 
@@ -219,7 +214,7 @@ steps are in `plans/ssg-base-update.md`. Until then Pages ignores
   status (below).
 - `html_handling: "drop-trailing-slash"`: pages are served at React Router's
   URLs, without `.html` or a trailing slash (`/posts/x`, not `/posts/x/`), the
-  same as each page's canonical link. (Pages redirects the other way.)
+  same as each page's canonical link.
 - `workers_dev: false` and `preview_urls: true`: production is served only on
   arbitraryshit.com, and branch Previews on `workers.dev` (marked `noindex`).
 - `previews: {}`: Previews use the same settings as production.
@@ -231,8 +226,8 @@ branch before it merges.
 ### Unknown paths get a real 404
 
 The not-found page (the `"*"` route) is prerendered to `build/client/404.html`,
-which both Pages and Workers static assets serve with a 404 status for any path
-that isn't a page or a file. Without it, unknown paths would get the SPA
+which Workers static assets serves with a 404 status for any path that isn't a
+page or a file. Without it, unknown paths would get the SPA
 fallback with a 200, which search engines treat as a soft 404.
 `scripts/check-build.ts` runs right after `react-router build` and fails the
 build if `404.html` is missing or isn't the not-found page (and on unoptimised
@@ -255,7 +250,7 @@ bare path, the trailing-slash form, and `/*`.
 
 `scripts/generate-build-info.ts` writes `/build-info.json` with the commit the
 site was built from (`WORKERS_CI_COMMIT_SHA` on Workers Builds,
-`CF_PAGES_COMMIT_SHA` on Pages, local git otherwise). The ops uptime worker
+local git otherwise). The ops uptime worker
 compares it with `master` hourly and alerts when deploys stall.
 
 ### Preview locally

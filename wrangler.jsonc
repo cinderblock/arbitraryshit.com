@@ -3,10 +3,6 @@
   // A static site on Workers static assets: no Worker script (no "main"), so
   // every request is an asset request. Workers Builds deploys it; ops
   // (cinderblock/ops) provisions the Worker and attaches arbitraryshit.com.
-  //
-  // Cloudflare Pages ignores this file (it has no "pages_build_output_dir"),
-  // so the site keeps deploying from Pages until the cutover in
-  // plans/ssg-base-update.md.
   "name": "arbitraryshit-com",
   "compatibility_date": "2026-12-10",
   "assets": {

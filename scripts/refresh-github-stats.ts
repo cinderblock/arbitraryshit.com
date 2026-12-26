@@ -1,6 +1,6 @@
 // Refreshes data/github-stats.json for every GitHub repo referenced by a
 // post. Run daily by .github/workflows/refresh-github-stats.yml (which
-// commits the result, triggering a Cloudflare Pages rebuild) or locally via
+// commits the result, triggering a Cloudflare rebuild) or locally via
 // `bun run refresh:github`. Only rewrites the file when something besides
 // the fetch date changed, so the cron job doesn't produce empty commits.
 import { mkdirSync, writeFileSync } from "node:fs";

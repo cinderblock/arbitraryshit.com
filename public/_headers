@@ -1,5 +1,5 @@
-# Response headers, read by Workers static assets and by Cloudflare Pages
-# (same syntax): https://developers.cloudflare.com/workers/static-assets/headers/
+# Response headers, read by Workers static assets:
+# https://developers.cloudflare.com/workers/static-assets/headers/
 # No script-src or style-src: React Router writes inline scripts into each page,
 # and Cloudflare Web Analytics injects its beacon at the edge.
 # HSTS leaves out includeSubDomains: not every arbitraryshit.com subdomain is
@@ -19,8 +19,7 @@
 # browser would then keep that 404 for a year. The default
 # (max-age=0, must-revalidate, plus an ETag) costs a 304 per asset per visit.
 
-# Feeds can be read by web-based feed readers from any origin, as Pages
-# allowed for every file.
+# Feeds can be read by web-based feed readers from any origin.
 /feed.xml
   Access-Control-Allow-Origin: *
 /atom.xml

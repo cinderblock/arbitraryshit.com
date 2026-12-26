@@ -1,7 +1,6 @@
 name: CI
 
-# Cloudflare deploys each push to master (Pages today, Workers Builds after
-# the cutover; see "Deployment" in the README). This workflow just keeps the
+# Cloudflare deploys each push to master (Workers Builds; see "Deployment" in the README). This workflow just keeps the
 # code honest, and deploys nothing.
 
 on:

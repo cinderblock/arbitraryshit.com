@@ -32,8 +32,7 @@ export default {
     ];
   },
   // The host answers unknown paths with /404.html and a 404 status
-  // (Cloudflare Pages does by default; Workers static assets with
-  // "not_found_handling" in wrangler.jsonc). Without it, every unknown path
+  // ("not_found_handling" in wrangler.jsonc). Without it, every unknown path
   // is the SPA fallback with a 200: a soft 404.
   async buildEnd({ reactRouterConfig }) {
     const client = join(reactRouterConfig.buildDirectory, "client");
