@@ -170,7 +170,7 @@ orchestrating T3 thread). Covers three template changes:
   `_headers` replace what Pages would send by default, so the feeds' CORS
   header isn't doubled.
 
-## Cutover to Workers (steps 1 and 2 done; first Worker build is next)
+## Cutover to Workers (steps 1 and 2 done; the Worker is built and checked; step 3 is next)
 
 Same shape as tomsawyerlabs.com's move (ops `fc4d2ef1`, 2026-11-20), but with
 the Worker provisioned and checked first, since there's no pre-launch
@@ -218,7 +218,7 @@ the Git connection, with a `builds:` block on the Worker (ops
 `cloudflare/README.md`, "Workers Builds"). The table's values are in the
 block, `repo_id: 1289554527`. Applied 2026-12-25 as ops `90005007`: 1 create,
 0 updates, 0 deletes. Read back from the Builds API, every production and
-preview setting matches the block, and no build has run yet.
+preview setting matches the block.
 Step 3's diff must carry the `builds:` block along to the domain's `worker:`.
 
 The dashboard version, kept for the values:
@@ -333,6 +333,9 @@ stays quiet.
 - Pages adds `Link: <…>; rel=modulepreload` headers (Early Hints) from each
   page's HTML. Workers static assets doesn't; the same preloads are still in
   each page's `<head>`, so the loss is small.
+- Pages sent `no-store` on 404s and `Access-Control-Allow-Origin: *` on every
+  page. The Worker sends `max-age=0, must-revalidate` on 404s and CORS only on
+  the feeds, as `_headers` says.
 - Worker Previews are an open beta (2026-11); Pages' branch previews weren't.
   Drafts stay the blog's staging mechanism either way.
 
@@ -404,9 +407,18 @@ stays quiet.
       sync-verify clean. The apex is still on Pages.
 - [x] Cutover step 2: ops `90005007` pushed 2026-12-25 (approved). CI and
       sync-verify clean; connection read back and correct.
-- [ ] **Current:** push `master` (needs its own yes) to start the first Worker
-      build, then check it on its Preview URL.
-- [ ] Step 3 (ops): move the apex. Needs its own approval.
+- [x] First Worker build: `e266b37` pushed 2026-12-25 (approved); Workers
+      Builds, Pages, and CI all green. On the Worker's version URL: all 17
+      sitemap pages are byte-identical to the live site, real 404s, the
+      `_headers` headers, feed CORS, the old-slug redirects 301, and the
+      Jarlid post's images load.
+- [ ] **Current:** step 3 (ops), the domain move: committed in the ops
+      worktree, not pushed. Dry run for this site: 1 create (Worker domain), 3
+      deletes (Pages project, its domain, its CNAME). Needs its own approval.
+- [ ] Step 4: check the live site.
+- [ ] Drop the ops `- delete:` entry once the Pages project is gone, and fix
+      the "Cloudflare Pages" wording in `CLAUDE.md`, `wrangler.jsonc`, and
+      `public/_redirects`.
 
 ## Open questions
 
