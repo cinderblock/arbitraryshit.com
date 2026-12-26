@@ -421,11 +421,12 @@ stays quiet.
       headers, feeds, old redirects, `www`, analytics beacon. No outage seen.
 - [x] Pages wording and `CF_PAGES_*` removed from the docs, comments, and
       `generate-build-info.ts`.
-- [ ] **Current:** `http://` no longer redirects to `https://` (Pages did it
-      itself; Workers doesn't). Ops change committed, not pushed:
-      `ssl: always_use_https: true` on the zone, plus dropping the finished
-      `- delete:` entry. Needs its own approval.
-- [ ] Push this branch to `master` (docs only).
+- [x] HTTP redirects to HTTPS again (Pages did it itself; Workers doesn't):
+      ops `3acfdd3d`, `ssl: always_use_https: true` on the zone, pushed
+      2026-12-25 (approved). `http://` answers 301 to `https://`. The finished
+      `- delete:` entry is dropped too.
+- [x] Docs cleanup pushed as `573eaaf` (approved), the first deploy through
+      Workers Builds alone.
 
 ## Open questions
 
