@@ -170,7 +170,7 @@ orchestrating T3 thread). Covers three template changes:
   `_headers` replace what Pages would send by default, so the feeds' CORS
   header isn't doubled.
 
-## Cutover to Workers (steps 1 and 2 done; the Worker is built and checked; step 3 is next)
+## Cutover to Workers (done 2026-12-25)
 
 Same shape as tomsawyerlabs.com's move (ops `fc4d2ef1`, 2026-11-20), but with
 the Worker provisioned and checked first, since there's no pre-launch
@@ -412,19 +412,26 @@ stays quiet.
       sitemap pages are byte-identical to the live site, real 404s, the
       `_headers` headers, feed CORS, the old-slug redirects 301, and the
       Jarlid post's images load.
-- [ ] **Current:** step 3 (ops), the domain move: committed in the ops
-      worktree, not pushed. Dry run for this site: 1 create (Worker domain), 3
-      deletes (Pages project, its domain, its CNAME). Needs its own approval.
-- [ ] Step 4: check the live site.
-- [ ] Drop the ops `- delete:` entry once the Pages project is gone, and fix
-      the "Cloudflare Pages" wording in `CLAUDE.md`, `wrangler.jsonc`, and
-      `public/_redirects`.
+- [x] Step 3: ops `671c0f8a` pushed 2026-12-25 (approved, deletes included).
+      The first CI run moved the domain but failed to delete the Pages project
+      (8000028, "you must first delete all custom domains": sync deletes the
+      project before its domain, already in ops `ISSUES.md`). Re-running the
+      failed jobs deleted it; sync-verify clean.
+- [x] Step 4: live site checked on the Worker: 17 pages and 33 assets, 404,
+      headers, feeds, old redirects, `www`, analytics beacon. No outage seen.
+- [x] Pages wording and `CF_PAGES_*` removed from the docs, comments, and
+      `generate-build-info.ts`.
+- [ ] **Current:** `http://` no longer redirects to `https://` (Pages did it
+      itself; Workers doesn't). Ops change committed, not pushed:
+      `ssl: always_use_https: true` on the zone, plus dropping the finished
+      `- delete:` entry. Needs its own approval.
+- [ ] Push this branch to `master` (docs only).
 
 ## Open questions
 
 1. ~~Merge and push?~~ Answered: yes; pushed `29257b9` 2026-12-10.
 2. ~~Start the Workers cutover?~~ Answered: yes (2026-12-16); step 1 applied
-   2026-12-17. Step 3 still needs its own approval.
+   2026-12-17, step 3 approved and applied 2026-12-25.
 
 ## Follow-ups at merge time
 
