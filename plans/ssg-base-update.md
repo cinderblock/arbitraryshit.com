@@ -170,7 +170,7 @@ orchestrating T3 thread). Covers three template changes:
   `_headers` replace what Pages would send by default, so the feeds' CORS
   header isn't doubled.
 
-## Cutover to Workers (not done: needs ops changes and the dashboard)
+## Cutover to Workers (steps 1 and 2 done; first Worker build is next)
 
 Same shape as tomsawyerlabs.com's move (ops `fc4d2ef1`, 2026-11-20), but with
 the Worker provisioned and checked first, since there's no pre-launch
@@ -211,7 +211,17 @@ A standalone object-form `worker:` entry (as in `clients/contemplarium.yaml`);
 the workers handler honours `provision` without a domain, so sync creates the
 empty Worker and attaches no hostname. Sync shows one create, no deletes.
 
-### Step 2 (dashboard): connect Workers Builds
+### Step 2 (ops): connect Workers Builds
+
+**Replaces the dashboard steps below (2026-12-25).** Ops config can now make
+the Git connection, with a `builds:` block on the Worker (ops
+`cloudflare/README.md`, "Workers Builds"). The table's values are in the
+block, `repo_id: 1289554527`. Applied 2026-12-25 as ops `90005007`: 1 create,
+0 updates, 0 deletes. Read back from the Builds API, every production and
+preview setting matches the block, and no build has run yet.
+Step 3's diff must carry the `builds:` block along to the domain's `worker:`.
+
+The dashboard version, kept for the values:
 
 1. Repository access: https://github.com/settings/installations, then
    **Configure** on Cloudflare Workers and Pages. `cinderblock/arbitraryshit.com`
@@ -355,6 +365,15 @@ stays quiet.
 - Image sizes: Jarlid's screenshot (1080×783 PNG, 640 kB) builds to AVIF of
   12–20 kB per width; the `<img>` fallback stays PNG.
 
+- Ops pushes for this came from a sibling worktree off `origin/master`
+  (`~/.t3/worktrees/ops/arbitraryshit-worker`): the shared ops `master` held
+  another thread's unpushed change. Its pre-push dry run needs the
+  token env loaded by Bun (`bun --env-file=…/cloudflare/.env.local`); sourcing
+  the file in `sh` strips quotes and fails with `Handler 'server' failed …
+  JSON Parse error: Expected '}'`.
+- GitHub app access for step 2 is confirmed: the Cloudflare Workers and Pages
+  app ran a check on `ae8dc78` (2026-12-17).
+
 ## Progress
 
 - [x] Compare the site with the template; read ops config and the live site.
@@ -376,21 +395,28 @@ stays quiet.
       merged into the branch cleanly; fmt, typecheck, build pass. Local
       `master` not moved: the main checkout has uncommitted `bun.lock` and
       `data/github-stats.json` edits.
-- [ ] **Waiting on Cameron:** OK to push the branch to `origin/master` (deploys
-      through Pages; step 0 above). Then the ops steps 1 and 3 and the
-      dashboard step 2, each approved separately.
+- [x] Pushed `29257b9` to `origin/master` 2026-12-10 3:33 PM PST (23:33Z);
+      CI green; Pages live with that commit (`build-info.json`). Live checks:
+      unknown path 404 with the not-found page, security headers, feed CORS,
+      `<picture>` with AVIF on Jarlid, missing asset 404 `no-store`.
+- [x] Cutover step 1: ops `d6787964` pushed 2026-12-17 (approved). Dry run and
+      CI: 1 create, 0 updates, 0 deletes; `Created worker: arbitraryshit-com`;
+      sync-verify clean. The apex is still on Pages.
+- [x] Cutover step 2: ops `90005007` pushed 2026-12-25 (approved). CI and
+      sync-verify clean; connection read back and correct.
+- [ ] **Current:** push `master` (needs its own yes) to start the first Worker
+      build, then check it on its Preview URL.
+- [ ] Step 3 (ops): move the apex. Needs its own approval.
 
 ## Open questions
 
-1. Merge `ssg-base-update` into `master` and push? It also carries the five
-   unpushed `master` commits. (Recommended: yes; Pages keeps deploying, and
-   the soft 404 is fixed on arrival.)
-2. Start the Workers cutover (steps 1–3) after that? (Recommended: yes, in a
-   separate approval per ops change.)
+1. ~~Merge and push?~~ Answered: yes; pushed `29257b9` 2026-12-10.
+2. ~~Start the Workers cutover?~~ Answered: yes (2026-12-16); step 1 applied
+   2026-12-17. Step 3 still needs its own approval.
 
 ## Follow-ups at merge time
 
 - The `arbitraryshit-post` skill (`~/.claude/skills/arbitraryshit-post/SKILL.md`,
   "Images") still says `import img from "./pic.png"` + `<img>`. After this
   merges, that fails the build: it should say `?picture` + `<Picture>`.
-  Change it when the branch lands on master, not before.
+  Done after the push: home-config `0cf6fbe`.
