@@ -788,6 +788,26 @@ code {
   display: block;
   max-width: 100%;
 }
+.diagram-switch {
+  display: flex;
+  gap: 0.4rem;
+  margin-bottom: 0.75rem;
+}
+.diagram-switch button {
+  font: inherit;
+  font-size: 0.82rem;
+  color: var(--color-text-muted);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  padding: 0.35rem 0.8rem;
+  cursor: pointer;
+}
+.diagram-switch button[aria-pressed="true"] {
+  background: color-mix(in srgb, var(--color-primary) 14%, transparent);
+  color: var(--color-primary);
+  border-color: var(--color-primary);
+}
 .post-diagram figcaption {
   margin-top: 0.5rem;
   font-size: 0.82rem;
