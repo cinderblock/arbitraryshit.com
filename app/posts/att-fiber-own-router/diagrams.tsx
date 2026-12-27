@@ -2,12 +2,39 @@
  * Diagram for the AT&T fiber post.
  *
  * Inline SVG, like the Jarlid post's: strokes and labels use `currentColor` so it reads in light
- * and dark, and the 802.1X path uses the theme's primary colour.
+ * and dark. Each cable is a tube (yellow fiber, blue Ethernet)
+ * with its traffic inside: green data, red dashed 802.1X.
  */
 
 const MONO =
   "ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace";
-const EAP = "var(--color-primary)";
+const FIBER = "#e0a800";
+const ETHERNET = "#3b82f6";
+const DATA = "light-dark(#16a34a, #4ade80)";
+const EAP = "#ef4444";
+const DASH = "5 4";
+
+/** A cable, drawn as a tube so the traffic it carries can run inside it. */
+function Cable(props: {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+  color: string;
+}) {
+  return (
+    <rect
+      x={props.x}
+      y={props.y}
+      width={props.w}
+      height={props.h}
+      fill={props.color}
+      fillOpacity="0.2"
+      stroke={props.color}
+      strokeWidth="2"
+    />
+  );
+}
 
 function Box(props: {
   x: number;
@@ -24,23 +51,23 @@ function Box(props: {
       <rect x={props.x} y={props.y} width={props.w} height={props.h} rx="8" />
       <text
         x={cx}
-        y={props.sub ? cy - 2 : cy + 4}
+        y={props.sub ? cy - 2 : cy + 5}
         fill="currentColor"
         stroke="none"
         textAnchor="middle"
-        fontSize="13"
+        fontSize="14"
       >
         {props.label}
       </text>
       {props.sub && (
         <text
           x={cx}
-          y={cy + 14}
+          y={cy + 15}
           fill="currentColor"
           stroke="none"
           textAnchor="middle"
-          fontSize="10"
-          opacity="0.65"
+          fontSize="12"
+          opacity="0.9"
         >
           {props.sub}
         </text>
@@ -49,12 +76,15 @@ function Box(props: {
   );
 }
 
-/** The router on the fiber, with the AT&T gateway behind it answering 802.1X. */
+/**
+ * The router on the fiber, with the AT&T gateway behind it answering 802.1X. Everything left of the
+ * demarcation point is AT&T's; the authenticator is drawn faint because only its frames reach us.
+ */
 export function WiringDiagram() {
   return (
     <figure className="post-diagram">
       <svg
-        viewBox="0 0 640 250"
+        viewBox="0 0 600 288"
         role="img"
         aria-labelledby="wiring-title wiring-desc"
         style={{ width: "100%", height: "auto", color: "currentColor" }}
@@ -63,11 +93,18 @@ export function WiringDiagram() {
           Your router on the AT&amp;T fiber, with the gateway behind it
         </title>
         <desc id="wiring-desc">
-          The ONT connects to router port A. Data, meaning DHCP and all traffic,
-          flows between AT&amp;T, port A and the LAN in the circuit&apos;s VLAN
-          framing from the cloned MAC. 802.1X frames from AT&amp;T arrive on
-          port A too, and eap_proxy relays them to port B, where the AT&amp;T
-          gateway answers with its certificate.
+          A vertical line marks the demarcation point: the ONT&apos;s Ethernet
+          port, or the fiber itself if you use an SFP. On AT&amp;T&apos;s side
+          are the ONT and AT&amp;T&apos;s network, drawn as a cloud. The 802.1X
+          authenticator is somewhere inside that cloud, and you only ever see
+          its frames. On your side, the line connects to router port A. Data,
+          meaning DHCP and all traffic, flows between AT&amp;T, port A and the
+          LAN in the circuit&apos;s VLAN framing from the cloned MAC. 802.1X
+          frames from AT&amp;T arrive on port A too, and eap_proxy relays them
+          to port B, where the AT&amp;T gateway answers with its certificate.
+          Each cable is a tube with its traffic inside: AT&amp;T to the ONT is
+          yellow fiber, and the links to your router are blue Ethernet. Data is
+          a green line and 802.1X is a dashed red one.
         </desc>
 
         <g
@@ -76,72 +113,148 @@ export function WiringDiagram() {
           strokeWidth="1.5"
           fontFamily={MONO}
         >
-          <Box x={16} y={40} w={110} h={70} label="AT&T" sub="authenticator" />
-          <Box x={176} y={40} w={90} h={70} label="ONT" />
-          <rect x={316} y={30} width={200} height={110} rx="8" />
-          <text
-            x={416}
-            y={50}
+          {/* AT&T's side, up to the demarcation point */}
+          <rect
+            x={0}
+            y={24}
+            width={282}
+            height={144}
+            fill="currentColor"
+            stroke="none"
+            opacity="0.06"
+          />
+          <path d="M282 24 V168" strokeWidth="3" />
+          <g fill="currentColor" stroke="none" fontSize="12">
+            <text
+              x={282}
+              y={15}
+              fontSize="14"
+              fontWeight="700"
+              textAnchor="middle"
+            >
+              demarcation point
+            </text>
+            <text x={274} y={42} textAnchor="end">
+              AT&amp;T&apos;s
+            </text>
+            <text x={290} y={42}>
+              yours
+            </text>
+            <g textAnchor="middle" opacity="0.9">
+              <text x={282} y={186}>
+                the ONT&apos;s Ethernet port,
+              </text>
+              <text x={282} y={201}>
+                or the fiber, with an SFP
+              </text>
+            </g>
+          </g>
+
+          {/* AT&T's network: a cloud, because we can't see into it */}
+          <path d="M146 72 A19 19 0 0 1 146 104 A33 33 0 0 1 106 150 A34 34 0 0 1 58 150 A33 33 0 0 1 18 104 A19 19 0 0 1 18 72 A28 28 0 0 1 58 42 A34 34 0 0 1 106 42 A28 28 0 0 1 146 72 Z" />
+          <g
             fill="currentColor"
             stroke="none"
             textAnchor="middle"
-            fontSize="13"
+            fontSize="12"
           >
-            your router
-          </text>
-          <Box x={566} y={40} w={58} h={70} label="LAN" />
+            <text x={82} y={66} fontSize="14">
+              AT&amp;T
+            </text>
+            <g opacity="0.9">
+              <text x={82} y={96}>
+                authenticator
+              </text>
+              <text x={82} y={121} fontSize="12">
+                never seen,
+              </text>
+              <text x={82} y={135} fontSize="12">
+                only its frames
+              </text>
+            </g>
+          </g>
+          <g opacity="0.65" stroke={EAP}>
+            <path d="M134 92 H154.5" strokeWidth="2" strokeDasharray={DASH} />
+            <rect
+              x={30}
+              y={80}
+              width={104}
+              height={24}
+              rx="12"
+              strokeDasharray="2 4"
+            />
+          </g>
+
+          <Box x={196} y={54} w={60} h={68} label="ONT" />
+          <Box x={544} y={58} w={52} h={52} label="LAN" />
           <Box
-            x={336}
-            y={180}
-            w={160}
-            h={50}
+            x={340}
+            y={214}
+            w={172}
+            h={52}
             label="AT&T gateway"
             sub="has the certificate"
           />
-
-          {/* Data: DHCP and traffic, in the circuit's VLAN */}
-          <path d="M126 62 H176 M266 62 H566" />
-
-          {/* 802.1X: EAPOL, relayed between port A and port B */}
-          <g stroke={EAP}>
-            <path d="M126 96 H176 M266 96 H366" strokeDasharray="5 4" />
-            <rect x={366} y={84} width={100} height={24} rx="12" />
-            <path d="M416 108 V180" strokeDasharray="5 4" />
-          </g>
-          <text
-            x={416}
-            y={100}
-            fill={EAP}
-            stroke="none"
-            textAnchor="middle"
-            fontSize="11"
-          >
-            eap_proxy
-          </text>
-
-          <g fill="currentColor" stroke="none" fontSize="10" opacity="0.65">
-            <text x={322} y={80}>
+          <rect x={336} y={30} width={180} height={120} rx="8" />
+          <rect stroke={EAP} x={380} y={106} width={92} height={24} rx="12" />
+          <g fill="currentColor" stroke="none" fontSize="12">
+            <text x={426} y={52} fontSize="14" textAnchor="middle">
+              your router
+            </text>
+            <text x={426} y={122} textAnchor="middle">
+              eap_proxy
+            </text>
+            <text x={343} y={76} fontWeight="700">
               A
             </text>
-            <text x={422} y={136}>
+            <text x={434} y={145} fontWeight="700">
               B
             </text>
-            <text x={151} y={128} textAnchor="middle">
+            <text x={175} y={70} textAnchor="middle" opacity="0.9">
               fiber
             </text>
           </g>
 
+          {/* The cables */}
+          <Cable x={155} y={76} w={41} h={24} color={FIBER} />
+          <Cable x={256} y={76} w={80} h={24} color={ETHERNET} />
+          <Cable x={516} y={72} w={28} h={24} color={ETHERNET} />
+          <Cable x={414} y={150} w={24} h={64} color={ETHERNET} />
+
+          {/* The traffic: both kinds share one cable into port A, then split inside the router */}
+          <g strokeWidth="2.5">
+            <path d="M154.5 84 H196 M256 84 H544" stroke={DATA} />
+            <path
+              d="M154.5 92 H196 M256 92 H352 V118 H380 M426 130 V214"
+              stroke={EAP}
+              strokeDasharray={DASH}
+            />
+          </g>
+
           {/* Legend */}
-          <g stroke="none" fontSize="10" fill="currentColor">
-            <path d="M16 186 H46" stroke="currentColor" />
-            <text x={54} y={190}>
+          <g stroke="none" fontSize="12" fill="currentColor">
+            <Cable x={12} y={214} w={30} h={12} color={FIBER} />
+            <text x={50} y={224}>
+              fiber
+            </text>
+            <Cable x={104} y={214} w={30} h={12} color={ETHERNET} />
+            <text x={142} y={224}>
+              Ethernet
+            </text>
+            <path d="M12 241 H42" stroke={DATA} strokeWidth="2.5" />
+            <text x={50} y={245}>
               data: DHCP + traffic,
             </text>
-            <text x={54} y={203}>
+            <text x={50} y={260}>
               circuit VLAN, cloned MAC
             </text>
-            <path d="M16 224 H46" stroke={EAP} strokeDasharray="5 4" />
-            <text x={54} y={228} fill={EAP}>
+            <path
+              d="M12 277 H42"
+              stroke={EAP}
+              strokeWidth="2.5"
+              strokeDasharray={DASH}
+            />
+            <text x={50} y={281}>
               802.1X (EAPOL)
             </text>
           </g>
