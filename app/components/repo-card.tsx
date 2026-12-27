@@ -16,11 +16,13 @@ export interface RepoCardData {
   };
 }
 
+/** In UTC, so the prerendered page and every browser agree (otherwise hydration fails). */
 function shortDate(iso: string): string {
   return new Date(iso).toLocaleDateString("en-US", {
     year: "numeric",
     month: "short",
     day: "numeric",
+    timeZone: "UTC",
   });
 }
 
